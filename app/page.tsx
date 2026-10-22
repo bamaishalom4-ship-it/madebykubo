@@ -230,6 +230,22 @@ export default function PortfolioPage() {
     setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
   };
 
+  const scrollToSection = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    targetId: string
+  ) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    if (targetId === "#") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const element = document.querySelector(targetId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   const quickWhatsAppUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     "Hi Shalom! I visited Made by Kubo and would like to book a Free 20-Minute Workflow & Security Check."
   )}`;
@@ -253,23 +269,24 @@ export default function PortfolioPage() {
       </div>
 
       {/* Sticky Navigation */}
-      <header className="sticky top-0 z-40 backdrop-blur-xl bg-obsidian-950/80 border-b border-white/[0.07]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      <header className="sticky top-0 z-40 backdrop-blur-xl bg-obsidian-950/85 border-b border-white/[0.08]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           <a
             href="#"
-            className="flex items-center gap-3 group focus:outline-none"
+            onClick={(e) => scrollToSection(e, "#")}
+            className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none shrink-0"
             aria-label="Made by Kubo — Shalom Bamai Home"
           >
             <img
               src="/made-by-kubo-logo.jpg"
               alt="Made by Kubo Logo"
-              className="w-10 h-10 rounded-full object-cover border border-white/15 group-hover:border-accent transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-white/15 group-hover:border-accent transition-colors"
             />
             <div className="flex flex-col">
               <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white leading-none">
                 Made by Kubo
               </span>
-              <span className="text-[11px] text-slate-400 mt-0.5">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">
                 Shalom Bamai • Abuja, NG
               </span>
             </div>
@@ -282,60 +299,67 @@ export default function PortfolioPage() {
           >
             <a
               href="#problems"
+              onClick={(e) => scrollToSection(e, "#problems")}
               className="hover:text-accent transition-colors py-1"
             >
               Problems Fixed
             </a>
             <a
               href="#services"
+              onClick={(e) => scrollToSection(e, "#services")}
               className="hover:text-accent transition-colors py-1"
             >
               Services
             </a>
             <a
               href="#how-it-works"
+              onClick={(e) => scrollToSection(e, "#how-it-works")}
               className="hover:text-accent transition-colors py-1"
             >
               How It Works
             </a>
             <a
               href="#about"
+              onClick={(e) => scrollToSection(e, "#about")}
               className="hover:text-accent transition-colors py-1"
             >
               About
             </a>
             <a
               href="#proof"
+              onClick={(e) => scrollToSection(e, "#proof")}
               className="hover:text-accent transition-colors py-1"
             >
               Case Studies
             </a>
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
+          {/* Sticky Header CTA ("Book a Check") + Mobile Menu Button */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <a
               href="#free-check"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-obsidian-950 font-semibold text-sm hover:bg-accent-light transition-all shadow-accent-glow"
+              onClick={(e) => scrollToSection(e, "#free-check")}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-accent text-obsidian-950 font-display font-bold text-xs sm:text-sm hover:bg-accent-light transition-all shadow-accent-glow"
             >
-              <span>Book a Free 20-min Check</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Book a Check</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </a>
-          </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2.5 rounded-xl bg-obsidian-800 border border-white/10 text-slate-200 hover:border-accent/50"
-            aria-expanded={mobileMenuOpen}
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
-          </button>
+            {/* Mobile Menu Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-xl bg-obsidian-800 border border-white/10 text-slate-200 hover:border-accent/50"
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
@@ -358,7 +382,7 @@ export default function PortfolioPage() {
                   <a
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => scrollToSection(e, item.href)}
                     className="px-3 py-2.5 rounded-lg text-base font-medium text-slate-200 hover:bg-white/5 hover:text-accent transition-colors"
                   >
                     {item.label}
@@ -366,10 +390,10 @@ export default function PortfolioPage() {
                 ))}
                 <a
                   href="#free-check"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => scrollToSection(e, "#free-check")}
                   className="mt-2 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-accent text-obsidian-950 font-bold text-base shadow-accent-glow"
                 >
-                  <span>Book a Free 20-min Check</span>
+                  <span>Book a Check</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </div>
@@ -454,6 +478,7 @@ export default function PortfolioPage() {
                 >
                   <a
                     href="#free-check"
+                    onClick={(e) => scrollToSection(e, "#free-check")}
                     className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-accent text-obsidian-950 font-display font-bold text-base sm:text-lg hover:bg-accent-light transition-all shadow-accent-glow group"
                   >
                     <span>Book a Free 20-min Check</span>
@@ -461,6 +486,7 @@ export default function PortfolioPage() {
                   </a>
                   <a
                     href="#how-it-works"
+                    onClick={(e) => scrollToSection(e, "#how-it-works")}
                     className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-100 font-display font-semibold text-base sm:text-lg border border-white/10 hover:border-accent/40 transition-all"
                   >
                     <span>See How It Works</span>
@@ -804,6 +830,7 @@ export default function PortfolioPage() {
                       </div>
                       <a
                         href="#free-check"
+                        onClick={(e) => scrollToSection(e, "#free-check")}
                         aria-label={`Book check for ${service.title}`}
                         className="w-10 h-10 rounded-xl bg-obsidian-800 border border-white/10 flex items-center justify-center text-slate-300 group-hover:bg-accent group-hover:text-obsidian-950 group-hover:border-accent transition-all shrink-0"
                       >
@@ -1500,14 +1527,55 @@ export default function PortfolioPage() {
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div>
-              © {new Date().getFullYear()} Made by Kubo, Abuja, Nigeria. All
-              rights reserved.
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-slate-500">
+            <div className="space-y-1 text-center sm:text-left">
+              <div>
+                © {new Date().getFullYear()} Made by Kubo, Abuja, Nigeria. All
+                rights reserved.
+              </div>
+              <div>
+                Designed &amp; built by Shalom Bamai — Security-first AI &amp;
+                Notion Systems.
+              </div>
             </div>
-            <div>
-              Designed &amp; built by Shalom Bamai — Security-first AI &amp;
-              Notion Systems.
+
+            {/* Business Card QR Code Quick Access */}
+            <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-obsidian-900 border border-white/10">
+              <img
+                src="/madebykubo-qr-dark.png"
+                alt="QR Code for https://madebykubo.vercel.app/"
+                className="w-12 h-12 rounded-lg border border-accent/30"
+              />
+              <div className="text-left pr-2">
+                <div className="text-slate-200 font-semibold text-xs">
+                  Business Card QR
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  <a
+                    href="/madebykubo-qr-dark.png"
+                    download="madebykubo-qr-dark.png"
+                    className="text-[11px] text-accent hover:underline font-medium"
+                  >
+                    Dark PNG
+                  </a>
+                  <span className="text-slate-600">•</span>
+                  <a
+                    href="/madebykubo-qr-print.png"
+                    download="madebykubo-qr-print.png"
+                    className="text-[11px] text-accent hover:underline font-medium"
+                  >
+                    Print PNG
+                  </a>
+                  <span className="text-slate-600">•</span>
+                  <a
+                    href="/madebykubo-qr.svg"
+                    download="madebykubo-qr.svg"
+                    className="text-[11px] text-accent hover:underline font-medium"
+                  >
+                    Vector SVG
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>

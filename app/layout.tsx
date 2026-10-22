@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://madebykubo.com"),
+  metadataBase: new URL("https://madebykubo.vercel.app"),
   title: "Shalom Bamai | Made by Kubo — Workflow Automation, Notion Systems & Security",
   description:
     "I help businesses streamline their operations. Automate boring, repetitive daily tasks using AI and custom Notion systems while keeping your client data secure. Save 10–15 hrs per employee weekly.",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_NG",
-    url: "https://madebykubo.com",
+    url: "https://madebykubo.vercel.app",
     siteName: "Made by Kubo — Shalom Bamai",
     title: "I help businesses streamline their operations | Shalom Bamai (Made by Kubo)",
     description:
