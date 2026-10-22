@@ -25,6 +25,7 @@ import {
   FileSpreadsheet,
   Users,
   Zap,
+  Download,
 } from "lucide-react";
 
 // WhatsApp number in international format for wa.me links (08133710146 -> 2348133710146)
@@ -334,8 +335,17 @@ export default function PortfolioPage() {
             </a>
           </nav>
 
-          {/* Sticky Header CTA ("Book a Check") + Mobile Menu Button */}
+          {/* Sticky Header CTA ("Book a Check") + CV Download + Mobile Menu Button */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <a
+              href="/Bamai-Shalom-Yakubu-CV.pdf"
+              download="Bamai-Shalom-Yakubu-CV.pdf"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 hover:border-accent/40 text-slate-200 hover:text-accent font-display font-semibold text-xs sm:text-sm transition-all"
+            >
+              <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-accent" />
+              <span>Download CV</span>
+            </a>
+
             <a
               href="#free-check"
               onClick={(e) => scrollToSection(e, "#free-check")}
@@ -389,9 +399,18 @@ export default function PortfolioPage() {
                   </a>
                 ))}
                 <a
+                  href="/Bamai-Shalom-Yakubu-CV.pdf"
+                  download="Bamai-Shalom-Yakubu-CV.pdf"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-obsidian-800 border border-white/15 text-slate-100 font-semibold text-sm hover:border-accent/50"
+                >
+                  <Download className="w-4 h-4 text-accent" />
+                  <span>Download CV (PDF)</span>
+                </a>
+                <a
                   href="#free-check"
                   onClick={(e) => scrollToSection(e, "#free-check")}
-                  className="mt-2 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-accent text-obsidian-950 font-bold text-base shadow-accent-glow"
+                  className="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-accent text-obsidian-950 font-bold text-base shadow-accent-glow"
                 >
                   <span>Book a Check</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1049,6 +1068,21 @@ export default function PortfolioPage() {
                         security gaps closed.
                       </p>
                     </div>
+                  </div>
+
+                  {/* Download CV Button */}
+                  <div className="pt-6 flex flex-wrap items-center gap-4">
+                    <a
+                      href="/Bamai-Shalom-Yakubu-CV.pdf"
+                      download="Bamai-Shalom-Yakubu-CV.pdf"
+                      className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent text-obsidian-950 font-display font-bold text-sm sm:text-base hover:bg-accent-light transition-all shadow-accent-glow"
+                    >
+                      <Download className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span>Download My CV</span>
+                    </a>
+                    <span className="text-xs sm:text-sm text-slate-400">
+                      B.Tech Cybersecurity (FUT Minna) • Full Experience &amp; Certifications
+                    </span>
                   </div>
                 </div>
               </motion.div>
