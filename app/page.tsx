@@ -1,235 +1,246 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  ShieldCheck,
-  Clock,
+  motion,
+  AnimatePresence,
+  MotionConfig,
+  useScroll,
+  useSpring,
+} from "framer-motion";
+import {
   ArrowRight,
-  CheckCircle2,
-  AlertTriangle,
-  Sparkles,
-  LayoutGrid,
-  Workflow,
-  Lock,
+  ArrowUpRight,
+  Download,
+  Mail,
   MessageSquare,
-  ChevronLeft,
-  ChevronRight,
-  Send,
   Menu,
   X,
-  MapPin,
-  Mail,
-  ExternalLink,
   Check,
-  FileSpreadsheet,
-  Users,
-  Zap,
-  Download,
+  Gamepad2,
 } from "lucide-react";
+import {
+  WorkflowDiagnosticBoard,
+  WORKFLOW_LEAKS,
+} from "@/components/WorkflowDiagnosticBoard";
+import { ArcadeSection, type ArcadeGameId } from "@/components/ArcadeSection";
+import { AzeezaShowcase } from "@/components/AzeezaShowcase";
 
 // WhatsApp number in international format for wa.me links (08133710146 -> 2348133710146)
 const WHATSAPP_NUMBER = "2348133710146";
 
-// Fade-up animation variant for subtle scroll animations
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (delay = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.55,
-      ease: [0.22, 1, 0.36, 1],
-      delay,
-    },
-  }),
-};
+const NAV_ITEMS = [
+  { id: "work", label: "Work" },
+  { id: "arcade", label: "Arcade" },
+  { id: "systems", label: "Systems" },
+  { id: "about", label: "About" },
+] as const;
 
-const problems = [
+const SERVICES = [
   {
-    id: "follow-ups",
-    icon: Clock,
-    painTitle: "Manual follow-ups",
-    painDetail:
-      "Your team spends hours chasing leads, sending reminders, and typing the same replies every day.",
-    fix: "Automated AI follow-ups that reply, remind, and update records the second a client acts.",
-  },
-  {
-    id: "chaos",
-    icon: FileSpreadsheet,
-    painTitle: "Scattered spreadsheets & WhatsApp chaos",
-    painDetail:
-      "Customer details, order stages, and reference photos get buried across five different chats and tabs.",
-    fix: "One clean Notion workspace connected to WhatsApp so everyone sees the exact same status.",
-  },
-  {
-    id: "security",
-    icon: AlertTriangle,
-    painTitle: "Unsecured client data",
-    painDetail:
-      "Shared passwords, open spreadsheet links, and unverified tools leave customer records exposed.",
-    fix: "Locked-down team permissions and a 48-hour security check that protects client data at every step.",
-  },
-];
-
-const services = [
-  {
-    tag: "01",
-    icon: Sparkles,
-    title: "AI Automation",
-    whatItIs: "Automate repetitive tasks like replies, follow-ups and reports.",
+    name: "AI Automation",
+    whatItIs: "Automate repetitive tasks like replies, follow-ups, and reports.",
     outcome:
-      "Your team stops copying and pasting routine messages and focuses on serving clients and closing work.",
-    measurableResult: "10-15 hrs saved per employee weekly.",
+      "Your team stops copying and pasting routine messages and spends time serving clients.",
+    result: "10–15 hrs saved per employee weekly",
   },
   {
-    tag: "02",
-    icon: LayoutGrid,
-    title: "Notion Systems",
-    whatItIs: "Custom workspaces for clients, projects and hiring.",
+    name: "Notion Systems",
+    whatItIs: "Custom workspaces for clients, projects, and hiring.",
     outcome:
-      "Every client file, task, and hiring pipeline lives in one organized dashboard your team actually enjoys using.",
-    measurableResult: "One source of truth, set up in 2 days.",
+      "Every client file, task, and hiring pipeline lives in one organized dashboard your staff actually use.",
+    result: "One source of truth, set up in 2 days",
   },
   {
-    tag: "03",
-    icon: Workflow,
-    title: "Workflow Automation",
+    name: "Workflow Automation",
     whatItIs: "Connect your tools so work moves without manual handoffs.",
     outcome:
-      "Enquiries, invoices, and team updates flow automatically between your apps without anyone dropping the ball.",
-    measurableResult: "40% fewer manual steps.",
+      "Enquiries, invoices, and team updates flow cleanly between apps without anyone dropping the ball.",
+    result: "40% fewer manual steps",
   },
   {
-    tag: "04",
-    icon: ShieldCheck,
-    title: "Cybersecurity Consultation",
-    whatItIs: "Audit of your website, accounts and client data.",
+    name: "Cybersecurity Consultation",
+    whatItIs: "Audit of your website, accounts, and client data.",
     outcome:
-      "Know exactly where your business is exposed and lock down your customer records before issues happen.",
-    measurableResult: "Gaps found and fixed in a one-page report within 48 hours.",
+      "See exactly where customer records are exposed and lock them down before a breach happens.",
+    result: "Gaps found and fixed in a one-page report within 48 hours",
   },
 ];
 
-const timelineSteps = [
+const PROCESS_STEPS = [
   {
-    step: "01",
-    timeframe: "20 Minutes",
+    step: 1,
+    timeframe: "20 minutes",
     title: "Free 20-min check",
-    description:
-      "We hop on a quick call to look at how your team works today, spot 3 daily time-wasters, and check for 1 immediate security risk.",
+    detail:
+      "We hop on a focused call to walk through one workflow in your business, spot 3 daily time-wasters, and flag 1 immediate security risk.",
+    deliverable: "Live screen review with zero jargon and zero obligation.",
   },
   {
-    step: "02",
-    timeframe: "Within 48 Hours",
+    step: 2,
+    timeframe: "Within 48 hours",
     title: "One-page findings in 48 hours",
-    description:
-      "You get a plain-language, one-page action plan showing what to fix first, what to automate, and the hours you will save.",
+    detail:
+      "You receive a plain-language one-page report showing what to fix first, what to automate, and the weekly hours your team will get back.",
+    deliverable: "A single-page action sheet you can hand straight to your team.",
   },
   {
-    step: "03",
-    timeframe: "Days, Not Months",
+    step: 3,
+    timeframe: "Days, not months",
     title: "Build and automate",
-    description:
-      "I set up your custom Notion system, connect your daily tools, and lock down client data access without disrupting your team.",
+    detail:
+      "I set up your custom Notion system, connect your daily tools, and lock down client data permissions without slowing down operations.",
+    deliverable: "Working automation plus a short team walkthrough.",
   },
   {
-    step: "04",
-    timeframe: "Ongoing Impact",
+    step: 4,
+    timeframe: "Ongoing proof",
     title: "Measure the hours saved",
-    description:
-      "We compare before-and-after numbers so you can clearly see the hours returned to every employee each week.",
+    detail:
+      "We compare before-and-after timings so you see the exact hours returned to each employee every week.",
+    deliverable: "Tracked weekly hours reclaimed and verified access controls.",
   },
 ];
 
-const caseStudies = [
+const CASE_STUDIES = [
   {
-    id: "case-1",
-    category: "Notion Template",
-    clientType: "Solo builders",
-    problem:
-      "Too many ideas, and no quick way to filter them, so time goes into things that don't matter.",
-    whatIBuilt:
-      "\"The Idea Incubator & Validation Lab\", a Notion system that scores and filters ideas fast so only the ones that matter get built.",
-    primaryMetric: "~5 hours saved per week",
-    secondaryMetric: "Ideas validated in minutes, not weeks",
-    badgeNote: "Approximate — metric being confirmed",
-  },
-  {
-    id: "case-2",
+    id: "kaftan-brand",
     category: "Workflow Automation",
     clientType: "Kaftan fashion brand",
     problem:
       "Customer data was scattered, reference pictures were unorganized, and customers never knew what stage the tailor was at with their order.",
     whatIBuilt:
-      "An AI-automated WhatsApp system that serves the customer from enquiry to order, reference pictures, progress updates, delivery and complaints, all in one chat.",
-    primaryMetric: "~10 hours saved per week",
-    secondaryMetric: "Customers always know their order status",
-    badgeNote: "Approximate — metric being confirmed",
+      "An AI-automated WhatsApp system that serves the customer from enquiry to order, reference pictures, progress updates, delivery, and complaints, all in one chat.",
+    primaryResult: "~10 hours saved per week",
+    secondaryResult: "Customers always know their order status",
+    note: "Approximate metric",
   },
   {
-    id: "case-3",
-    category: "Idea Validation + Email Follow-up",
+    id: "carpilot",
+    category: "Idea Validation & Email Follow-up",
     clientType: "Startup (Carpilot)",
     problem:
       "The founders needed to test whether people wanted the product before spending time and money building it.",
     whatIBuilt:
       "A launch site that captured interest through a waitlist, plus an automated email system that follows up with everyone who signed up.",
-    primaryMetric: "44 sign-ups • 100% followed up automatically",
-    secondaryMetric: "Idea tested before full build",
-    badgeNote: "Verified launch metric",
+    primaryResult: "44 sign-ups, 100% followed up automatically",
+    secondaryResult: "Idea tested before full build",
+    note: "Verified launch count",
+  },
+  {
+    id: "idea-incubator",
+    category: "Notion Template",
+    clientType: "Solo builders",
+    problem:
+      "Too many ideas, and no quick way to filter them, so time goes into things that do not matter.",
+    whatIBuilt:
+      "“The Idea Incubator & Validation Lab”, a Notion system that scores and filters ideas fast so only the ones that matter get built.",
+    primaryResult: "~5 hours saved per week",
+    secondaryResult: "Ideas validated in minutes, not weeks",
+    note: "Approximate metric",
   },
 ];
 
-const testimonials = [
+const CLIENT_NOTES = [
   {
-    id: 1,
+    id: "note-fashion",
     quote:
-      "\"Before working with Shalom, our customer orders and reference photos were lost in endless WhatsApp threads. Now every client gets automatic stage updates and we save hours every week.\"",
-    name: "Operations Lead",
-    role: "Bespoke Fashion & Retail Brand, Abuja",
-    highlight: "~10 hrs/week saved on client updates",
+      "Before working with Shalom, our customer orders and reference photos were lost in endless WhatsApp threads. Now every client gets automatic stage updates and we save hours every week.",
+    author: "Operations Lead",
+    context: "Bespoke fashion and retail brand, Abuja",
+    metric: "~10 hrs/week saved on client updates",
   },
   {
-    id: 2,
+    id: "note-carpilot",
     quote:
-      "\"Shalom helped us test our startup idea with a clean waitlist and automated follow-up system before writing a single line of heavy backend code. Every single lead was nurtured automatically.\"",
-    name: "Co-Founder",
-    role: "Carpilot Startup Team",
-    highlight: "44 sign-ups & 100% automated follow-up",
+      "Shalom helped us test our startup idea with a clean waitlist and automated follow-up system before writing heavy backend code. Every single lead was followed up automatically.",
+    author: "Co-Founder",
+    context: "Carpilot startup team",
+    metric: "44 sign-ups, 100% automated follow-up",
   },
   {
-    id: 3,
+    id: "note-service",
     quote:
-      "\"What stood out was how simple and security-conscious the entire setup was. No confusing tech talk—just a clean Notion workspace and a 48-hour report that locked down our client files.\"",
-    name: "Managing Director",
-    role: "Service Business Owner",
-    highlight: "Set up in 2 days • Client data secured",
+      "What stood out was how simple and security-conscious the entire setup was. No confusing tech talk, just a clean Notion workspace and a 48-hour report that locked down our client files.",
+    author: "Managing Director",
+    context: "Service business owner",
+    metric: "Set up in 2 days, client data secured",
+  },
+];
+
+const SOCIAL_PROFILES = [
+  {
+    name: "LinkedIn",
+    href: "https://www.linkedin.com/in/bamai-shalom-b13604132",
+  },
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/madebykubo",
+  },
+  {
+    name: "Notion",
+    href: "https://www.notion.com/@madebykubo",
+  },
+  {
+    name: "YouTube",
+    href: "https://youtube.com/@madebykubo",
   },
 ];
 
 export default function PortfolioPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [workflowMode, setWorkflowMode] = useState<"before" | "after">("after");
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [activeNav, setActiveNav] = useState<string>("work");
+  const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
 
-  // Auto-advance testimonials subtly every 7 seconds
+  // Gamified Studio Pass state
+  const [clearedLeakIds, setClearedLeakIds] = useState<string[]>([]);
+  const [completedGames, setCompletedGames] = useState<ArcadeGameId[]>([]);
+  const [exploredAzeeza, setExploredAzeeza] = useState<boolean>(false);
+
+  // Subtle GPU-only top scroll progress bar
+  const { scrollYProgress } = useScroll();
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  // Wayfinding: track visible section for aria-current
   useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 7000);
-    return () => clearInterval(timer);
+    const ids = ["work", "arcade", "systems", "about", "free-check"];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveNav(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
-  const handlePrevTestimonial = () => {
-    setActiveTestimonial((prev) =>
-      prev === 0 ? testimonials.length - 1 : prev - 1
+  const handleToggleLeak = useCallback((id: string) => {
+    setClearedLeakIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  };
+  }, []);
 
-  const handleNextTestimonial = () => {
-    setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
-  };
+  const handleGameComplete = useCallback((game: ArcadeGameId) => {
+    setCompletedGames((prev) =>
+      prev.includes(game) ? prev : [...prev, game]
+    );
+  }, []);
 
   const scrollToSection = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -247,1387 +258,1084 @@ export default function PortfolioPage() {
     }
   };
 
+  // Studio Pass computation (5 interactive stamps across the page)
+  const hasDiagnosticStamp = clearedLeakIds.length >= 1;
+  const totalStamps =
+    (hasDiagnosticStamp ? 1 : 0) +
+    completedGames.length +
+    (exploredAzeeza ? 1 : 0);
+  const maxStamps = 5;
+
+  const flaggedHours = WORKFLOW_LEAKS.reduce(
+    (sum, item) => (clearedLeakIds.includes(item.id) ? sum + item.hours : sum),
+    0
+  );
+  const flaggedLabels = WORKFLOW_LEAKS.filter((item) =>
+    clearedLeakIds.includes(item.id)
+  ).map((item) => item.label);
+
+  // Dynamic WhatsApp & Email links carrying the visitor's real diagnostic selections
+  const whatsappMessage =
+    flaggedLabels.length > 0
+      ? `Hi Shalom, I visited Made by Kubo and would like to book a Free 20-Minute Workflow & Security Check. Bottlenecks I flagged: ${flaggedLabels.join(
+          ", "
+        )} (est. ${flaggedHours} hrs/week).`
+      : "Hi Shalom, I visited Made by Kubo and would like to book a Free 20-Minute Workflow & Security Check.";
+
   const quickWhatsAppUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    "Hi Shalom! I visited Made by Kubo and would like to book a Free 20-Minute Workflow & Security Check."
+    whatsappMessage
   )}`;
+
+  const directEmailBody =
+    flaggedLabels.length > 0
+      ? `Hi Shalom,\n\nI would like to book a Free 20-Minute Workflow & Security Check.\n\nName:\nBusiness:\nBottlenecks flagged on your site: ${flaggedLabels.join(
+          ", "
+        )} (approx. ${flaggedHours} hrs/week)\n\nLooking forward to speaking with you.`
+      : "Hi Shalom,\n\nI would like to book a Free 20-Minute Workflow & Security Check.\n\nName:\nBusiness:\nBiggest repetitive task we want to automate:\n\nLooking forward to speaking with you.";
 
   const directEmailUrl = `mailto:madebykubo@gmail.com?subject=${encodeURIComponent(
     "Free 20-Min Workflow & Security Check"
-  )}&body=${encodeURIComponent(
-    "Hi Shalom,\n\nI'd like to book a Free 20-Minute Workflow & Security Check.\n\n• Name: \n• Business: \n• Biggest repetitive task we want to automate: \n\nLooking forward to speaking with you."
-  )}`;
+  )}&body=${encodeURIComponent(directEmailBody)}`;
+
+  const currentStep = PROCESS_STEPS[activeStepIdx];
 
   return (
-    <div className="min-h-screen bg-obsidian-950 text-slate-100 relative selection:bg-accent selection:text-obsidian-950">
-      {/* Ambient Background Glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
-      >
-        <div className="absolute -top-40 right-1/4 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[140px]" />
-        <div className="absolute top-[45%] -left-32 w-[420px] h-[420px] rounded-full bg-accent/5 blur-[130px]" />
-        <div className="absolute bottom-0 right-10 w-[460px] h-[460px] rounded-full bg-accent/10 blur-[150px]" />
-      </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-bg text-ink">
+        {/* =========================================================
+            STICKY HEADER WITH LIVE SCROLL HAIRLINE & STUDIO PASS
+           ========================================================= */}
+        <header className="sticky top-0 z-40 bg-surface border-b border-line">
+          {/* Smooth scroll indicator (GPU scaleX only) */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX: smoothScroll }}
+            className="h-[2px] w-full bg-accent origin-left"
+          />
 
-      {/* Sticky Navigation */}
-      <header className="sticky top-0 z-40 backdrop-blur-xl bg-obsidian-950/85 border-b border-white/[0.08]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-          <a
-            href="#"
-            onClick={(e) => scrollToSection(e, "#")}
-            className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none shrink-0"
-            aria-label="Made by Kubo — Shalom Bamai Home"
-          >
-            <img
-              src="/made-by-kubo-logo.jpg"
-              alt="Made by Kubo Logo"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-white/15 group-hover:border-accent transition-colors"
-            />
-            <div className="flex flex-col">
-              <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white leading-none">
-                Made by Kubo
-              </span>
-              <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">
-                Shalom Bamai • Abuja, NG
-              </span>
-            </div>
-          </a>
-
-          {/* Desktop Nav */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-7 text-sm text-slate-300"
-          >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+            {/* Brand Lockup */}
             <a
-              href="#problems"
-              onClick={(e) => scrollToSection(e, "#problems")}
-              className="hover:text-accent transition-colors py-1"
+              href="#"
+              onClick={(e) => scrollToSection(e, "#")}
+              className="kubo-key flex items-center gap-2.5 shrink-0 min-h-[44px]"
+              aria-label="Made by Kubo home"
             >
-              Problems Fixed
-            </a>
-            <a
-              href="#services"
-              onClick={(e) => scrollToSection(e, "#services")}
-              className="hover:text-accent transition-colors py-1"
-            >
-              Services
-            </a>
-            <a
-              href="#how-it-works"
-              onClick={(e) => scrollToSection(e, "#how-it-works")}
-              className="hover:text-accent transition-colors py-1"
-            >
-              How It Works
-            </a>
-            <a
-              href="#about"
-              onClick={(e) => scrollToSection(e, "#about")}
-              className="hover:text-accent transition-colors py-1"
-            >
-              About
-            </a>
-            <a
-              href="#proof"
-              onClick={(e) => scrollToSection(e, "#proof")}
-              className="hover:text-accent transition-colors py-1"
-            >
-              Case Studies
-            </a>
-          </nav>
-
-          {/* Sticky Header CTA ("Book a Check") + CV Download + Mobile Menu Button */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <a
-              href="/Bamai-Shalom-Yakubu-CV.pdf"
-              download="Bamai-Shalom-Yakubu-CV.pdf"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 hover:border-accent/40 text-slate-200 hover:text-accent font-display font-semibold text-xs sm:text-sm transition-all"
-            >
-              <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-accent" />
-              <span>Download CV</span>
+              <img
+                src="/made-by-kubo-logo.jpg"
+                alt="Made by Kubo logo"
+                width={38}
+                height={38}
+                className="w-9 h-9 rounded-full object-cover border border-line"
+              />
+              <div className="flex flex-col">
+                <span className="font-bold text-sm sm:text-base tracking-tight text-ink leading-none">
+                  Made by Kubo
+                </span>
+                <span className="text-xs text-muted mt-0.5">
+                  Shalom Bamai, Abuja
+                </span>
+              </div>
             </a>
 
-            <a
-              href="#free-check"
-              onClick={(e) => scrollToSection(e, "#free-check")}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-accent text-obsidian-950 font-display font-bold text-xs sm:text-sm hover:bg-accent-light transition-all shadow-accent-glow"
+            {/* Primary Navigation */}
+            <nav
+              aria-label="Primary"
+              className="hidden md:flex items-center gap-1"
             >
-              <span>Book a Check</span>
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </a>
-
-            {/* Mobile Menu Toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl bg-obsidian-800 border border-white/10 text-slate-200 hover:border-accent/50"
-              aria-expanded={mobileMenuOpen}
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Drawer */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden border-b border-white/10 bg-obsidian-900/95 backdrop-blur-xl overflow-hidden"
-            >
-              <div className="px-4 py-5 flex flex-col gap-3">
-                {[
-                  { label: "Problems Fixed", href: "#problems" },
-                  { label: "Services", href: "#services" },
-                  { label: "How It Works", href: "#how-it-works" },
-                  { label: "About Shalom", href: "#about" },
-                  { label: "Proof & Case Studies", href: "#proof" },
-                ].map((item) => (
+              {NAV_ITEMS.map((item) => {
+                const isCurrent = activeNav === item.id;
+                return (
                   <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={(e) => scrollToSection(e, item.href)}
-                    className="px-3 py-2.5 rounded-lg text-base font-medium text-slate-200 hover:bg-white/5 hover:text-accent transition-colors"
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => scrollToSection(e, `#${item.id}`)}
+                    aria-current={isCurrent ? "location" : undefined}
+                    className={`kubo-key min-h-[44px] px-3.5 inline-flex items-center rounded-sm text-sm font-medium ${
+                      isCurrent
+                        ? "bg-recessed text-ink font-semibold"
+                        : "text-muted hover:text-ink hover:bg-bg"
+                    }`}
                   >
                     {item.label}
                   </a>
-                ))}
-                <a
-                  href="/Bamai-Shalom-Yakubu-CV.pdf"
-                  download="Bamai-Shalom-Yakubu-CV.pdf"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-obsidian-800 border border-white/15 text-slate-100 font-semibold text-sm hover:border-accent/50"
-                >
-                  <Download className="w-4 h-4 text-accent" />
-                  <span>Download CV (PDF)</span>
-                </a>
-                <a
-                  href="#free-check"
-                  onClick={(e) => scrollToSection(e, "#free-check")}
-                  className="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-accent text-obsidian-950 font-bold text-base shadow-accent-glow"
-                >
-                  <span>Book a Check</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+                );
+              })}
+            </nav>
 
-      <main className="relative z-10">
-        {/* =========================================================
-            1. HERO SECTION
-           ========================================================= */}
-        <section className="relative pt-10 pb-20 sm:pt-16 sm:pb-28 md:pt-24 md:pb-32 bg-grid-pattern border-b border-white/[0.06]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Left Column: 5-Second Pitch */}
-              <div className="lg:col-span-7 space-y-6 sm:space-y-8">
-                <motion.div
-                  initial="hidden"
-                  animate="visible"
-                  custom={0}
-                  variants={fadeUp}
-                  className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent-light text-xs sm:text-sm font-medium"
-                >
-                  <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                  <span>Shalom Bamai • Creative Technologist • Abuja, Nigeria</span>
-                </motion.div>
-
-                <motion.h1
-                  initial="hidden"
-                  animate="visible"
-                  custom={0.08}
-                  variants={fadeUp}
-                  className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]"
-                >
-                  I help businesses{" "}
-                  <span className="text-accent">
-                    streamline their operations.
-                  </span>
-                </motion.h1>
-
-                <motion.p
-                  initial="hidden"
-                  animate="visible"
-                  custom={0.16}
-                  variants={fadeUp}
-                  className="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl"
-                >
-                  I look at the boring, repetitive tasks your team does every
-                  day and automate them using AI and custom Notion systems,
-                  while keeping your client data secure.
-                </motion.p>
-
-                {/* Stat Strip */}
-                <motion.div
-                  initial="hidden"
-                  animate="visible"
-                  custom={0.24}
-                  variants={fadeUp}
-                  className="inline-flex flex-wrap items-center gap-3 p-3 sm:px-5 sm:py-3.5 rounded-2xl bg-obsidian-800/90 border border-accent/30 shadow-accent-glow"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-accent/20 flex items-center justify-center text-accent shrink-0">
-                    <Clock className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                      Typical Client Outcome
-                    </div>
-                    <div className="text-base sm:text-lg font-display font-bold text-white">
-                      10-15 hrs saved per employee, per week
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Two CTA Buttons */}
-                <motion.div
-                  initial="hidden"
-                  animate="visible"
-                  custom={0.32}
-                  variants={fadeUp}
-                  className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2"
-                >
-                  <a
-                    href="#free-check"
-                    onClick={(e) => scrollToSection(e, "#free-check")}
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-accent text-obsidian-950 font-display font-bold text-base sm:text-lg hover:bg-accent-light transition-all shadow-accent-glow group"
-                  >
-                    <span>Book a Free 20-min Check</span>
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </a>
-                  <a
-                    href="#how-it-works"
-                    onClick={(e) => scrollToSection(e, "#how-it-works")}
-                    className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-100 font-display font-semibold text-base sm:text-lg border border-white/10 hover:border-accent/40 transition-all"
-                  >
-                    <span>See How It Works</span>
-                  </a>
-                </motion.div>
-
-                {/* Quick Trust Bullets for Mobile Visitors */}
-                <motion.div
-                  initial="hidden"
-                  animate="visible"
-                  custom={0.4}
-                  variants={fadeUp}
-                  className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-accent" />
-                    Plain language, zero jargon
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-accent" />
-                    Security-first architecture
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-accent" />
-                    Findings in 48 hours
-                  </span>
-                </motion.div>
-              </div>
-
-              {/* Right Column: Interactive Operations Diagnostic Preview (No Stock Clutter) */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.25 }}
-                className="lg:col-span-5"
+            {/* Right Controls: Studio Pass + Download CV + Primary "Book a Check" */}
+            <div className="flex items-center gap-2">
+              <a
+                href="#free-check"
+                onClick={(e) => scrollToSection(e, "#free-check")}
+                title="Interactive Studio Pass progress"
+                className="kubo-key hidden lg:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-sm bg-bg border border-line hover:border-line-strong font-mono text-xs font-medium text-ink tabular-nums"
               >
-                <div className="rounded-3xl bg-obsidian-900/90 border border-white/10 p-5 sm:p-6 shadow-card-hover relative overflow-hidden">
-                  <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
-                    <div>
-                      <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                        Interactive Preview
-                      </span>
-                      <h2 className="text-base sm:text-lg font-display font-bold text-white">
-                        How Your Daily Work Changes
-                      </h2>
-                    </div>
-                    <div
-                      role="group"
-                      aria-label="Toggle workflow state"
-                      className="inline-flex rounded-xl bg-obsidian-950 p-1 border border-white/10 text-xs font-semibold"
+                <Gamepad2 className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+                <span>
+                  Pass {totalStamps}/{maxStamps}
+                </span>
+              </a>
+
+              <a
+                href="/Bamai-Shalom-Yakubu-CV.pdf"
+                download="Bamai-Shalom-Yakubu-CV.pdf"
+                className="kubo-key hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-sm bg-surface border border-line hover:border-line-strong text-ink font-medium text-sm"
+              >
+                <Download className="w-4 h-4 text-muted" aria-hidden="true" />
+                <span>Download CV</span>
+              </a>
+
+              <a
+                href="#free-check"
+                onClick={(e) => scrollToSection(e, "#free-check")}
+                className="kubo-key inline-flex items-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 rounded-sm bg-accent hover:bg-accent-hover text-white font-semibold text-sm shrink-0"
+              >
+                <span>Book a Check</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+
+              {/* Mobile Menu Button (44x44 min) */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="kubo-key md:hidden inline-flex items-center justify-center w-11 h-11 rounded-sm bg-surface border border-line text-ink hover:border-line-strong"
+                aria-expanded={mobileMenuOpen}
+                aria-label="Toggle navigation menu"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-5 h-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="w-5 h-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Drawer */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+                className="md:hidden border-t border-line bg-surface overflow-hidden"
+              >
+                <div className="px-4 py-4 flex flex-col gap-1.5">
+                  {NAV_ITEMS.map((item) => (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      onClick={(e) => scrollToSection(e, `#${item.id}`)}
+                      aria-current={activeNav === item.id ? "location" : undefined}
+                      className="min-h-[44px] px-3 flex items-center justify-between rounded-sm text-base font-medium text-ink hover:bg-bg"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setWorkflowMode("before")}
-                        className={`px-3 py-1.5 rounded-lg transition-all ${
-                          workflowMode === "before"
-                            ? "bg-red-500/20 text-red-300 border border-red-500/40"
-                            : "text-slate-400 hover:text-white"
-                        }`}
-                      >
-                        Before
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setWorkflowMode("after")}
-                        className={`px-3 py-1.5 rounded-lg transition-all ${
-                          workflowMode === "after"
-                            ? "bg-accent text-obsidian-950"
-                            : "text-slate-400 hover:text-white"
-                        }`}
-                      >
-                        With Kubo
-                      </button>
-                    </div>
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    {workflowMode === "before" ? (
-                      <motion.div
-                        key="before"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.25 }}
-                        className="space-y-3.5"
-                      >
-                        <div className="p-3.5 rounded-2xl bg-red-950/25 border border-red-500/25 flex items-start gap-3">
-                          <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-sm font-semibold text-red-200">
-                              3+ Hours Lost Daily to Manual Replies
-                            </div>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                              Staff copy-pasting WhatsApp messages, chasing
-                              approvals, and forgetting follow-ups.
-                            </p>
-                          </div>
-                        </div>
-                        <div className="p-3.5 rounded-2xl bg-red-950/25 border border-red-500/25 flex items-start gap-3">
-                          <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-sm font-semibold text-red-200">
-                              Scattered Files Across 6 Spreadsheets
-                            </div>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                              Nobody knows the real status of an order, project,
-                              or candidate without calling three people.
-                            </p>
-                          </div>
-                        </div>
-                        <div className="p-3.5 rounded-2xl bg-red-950/25 border border-red-500/25 flex items-start gap-3">
-                          <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-sm font-semibold text-red-200">
-                              Shared Passwords & Open Client Links
-                            </div>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                              Sensitive customer phone numbers and invoices
-                              accessible to anyone with the link.
-                            </p>
-                          </div>
-                        </div>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="after"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.25 }}
-                        className="space-y-3.5"
-                      >
-                        <div className="p-3.5 rounded-2xl bg-accent/10 border border-accent/30 flex items-start gap-3">
-                          <Zap className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-sm font-semibold text-white">
-                              Instant AI Follow-Ups & Status Updates
-                            </div>
-                            <p className="text-xs text-slate-300 mt-0.5">
-                              Enquiries, reminders, and progress updates happen
-                              automatically on WhatsApp & email.
-                            </p>
-                          </div>
-                        </div>
-                        <div className="p-3.5 rounded-2xl bg-accent/10 border border-accent/30 flex items-start gap-3">
-                          <LayoutGrid className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-sm font-semibold text-white">
-                              One Custom Notion Command Center
-                            </div>
-                            <p className="text-xs text-slate-300 mt-0.5">
-                              Clients, orders, projects, and hiring organized in
-                              one source of truth—set up in 2 days.
-                            </p>
-                          </div>
-                        </div>
-                        <div className="p-3.5 rounded-2xl bg-accent/10 border border-accent/30 flex items-start gap-3">
-                          <ShieldCheck className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-sm font-semibold text-white">
-                              Locked-Down Client Data & Permissions
-                            </div>
-                            <p className="text-xs text-slate-300 mt-0.5">
-                              Audited by a Cybersecurity B.Tech grad—every tool
-                              connected safely with role-based access.
-                            </p>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">
-                      Net impact per team member:
-                    </span>
-                    <span className="font-display font-bold text-accent text-sm">
-                      +10 to 15 hrs saved / week
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            2. PROBLEM / PROMISE SECTION
-           ========================================================= */}
-        <section
-          id="problems"
-          className="py-20 sm:py-28 border-b border-white/[0.06]"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-80px" }}
-              variants={fadeUp}
-              className="max-w-2xl mb-12 sm:mb-16"
-            >
-              <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                01 • Problem & Promise
-              </span>
-              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                Three daily bottlenecks slowing your team down—and how we fix
-                them.
-              </h2>
-              <p className="mt-3 text-slate-400 text-base sm:text-lg">
-                You don&apos;t have a people problem. You have manual tools that
-                force good staff to do robot work.
-              </p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-3 gap-6">
-              {problems.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <motion.div
-                    key={item.id}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-60px" }}
-                    custom={idx * 0.1}
-                    variants={fadeUp}
-                    className="rounded-3xl bg-obsidian-900 border border-white/10 hover:border-accent/40 transition-all p-6 sm:p-7 flex flex-col justify-between group"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-5">
-                        <span className="px-3 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-300 text-xs font-semibold">
-                          The Pain Point
-                        </span>
-                        <div className="w-10 h-10 rounded-xl bg-obsidian-800 border border-white/10 flex items-center justify-center text-slate-300 group-hover:text-accent group-hover:border-accent/40 transition-colors">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                      </div>
-
-                      <h3 className="font-display text-xl font-bold text-white mb-2.5">
-                        {item.painTitle}
-                      </h3>
-                      <p className="text-sm text-slate-400 leading-relaxed">
-                        {item.painDetail}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 pt-5 border-t border-white/10">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent mb-2">
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>The One-Line Fix</span>
-                      </div>
-                      <p className="text-sm sm:text-base font-medium text-slate-100 leading-snug">
-                        {item.fix}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            3. SERVICES SECTION
-           ========================================================= */}
-        <section
-          id="services"
-          className="py-20 sm:py-28 bg-obsidian-900/40 border-b border-white/[0.06]"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-80px" }}
-              variants={fadeUp}
-              className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6"
-            >
-              <div className="max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                  02 • Services
-                </span>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                  Simple systems built for measurable speed and security.
-                </h2>
-              </div>
-              <p className="text-slate-400 text-sm sm:text-base max-w-md">
-                Every service has one clear job, a clear outcome for your team,
-                and a number you can measure.
-              </p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {services.map((service, idx) => {
-                const Icon = service.icon;
-                return (
-                  <motion.div
-                    key={service.title}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-60px" }}
-                    custom={idx * 0.08}
-                    variants={fadeUp}
-                    className="rounded-3xl bg-obsidian-900 border border-white/10 hover:border-accent/50 p-6 sm:p-8 flex flex-col justify-between transition-all hover:-translate-y-1 hover:shadow-card-hover group"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-6">
-                        <div className="w-12 h-12 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
-                          <Icon className="w-6 h-6" />
-                        </div>
-                        <span className="font-mono text-xs text-slate-500 font-semibold">
-                          SERVICE / {service.tag}
-                        </span>
-                      </div>
-
-                      <h3 className="font-display text-2xl font-bold text-white mb-2">
-                        {service.title}
-                      </h3>
-
-                      {/* What it is (one sentence) */}
-                      <p className="text-base font-medium text-slate-200 mb-4">
-                        {service.whatItIs}
-                      </p>
-
-                      {/* The outcome the client gets */}
-                      <p className="text-sm text-slate-400 leading-relaxed">
-                        <strong className="text-slate-300 font-semibold">
-                          What you get:{" "}
-                        </strong>
-                        {service.outcome}
-                      </p>
-                    </div>
-
-                    {/* Measurable Result */}
-                    <div className="mt-7 pt-5 border-t border-white/10 flex items-center justify-between gap-4">
-                      <div>
-                        <span className="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                          Measurable Result
-                        </span>
-                        <span className="font-display text-base sm:text-lg font-bold text-accent">
-                          {service.measurableResult}
-                        </span>
-                      </div>
-                      <a
-                        href="#free-check"
-                        onClick={(e) => scrollToSection(e, "#free-check")}
-                        aria-label={`Book check for ${service.title}`}
-                        className="w-10 h-10 rounded-xl bg-obsidian-800 border border-white/10 flex items-center justify-center text-slate-300 group-hover:bg-accent group-hover:text-obsidian-950 group-hover:border-accent transition-all shrink-0"
-                      >
-                        <ArrowRight className="w-4 h-4" />
-                      </a>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            4. HOW IT WORKS (VISUAL TIMELINE)
-           ========================================================= */}
-        <section
-          id="how-it-works"
-          className="py-20 sm:py-28 border-b border-white/[0.06]"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-80px" }}
-              variants={fadeUp}
-              className="text-center max-w-2xl mx-auto mb-14 sm:mb-20"
-            >
-              <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                03 • How It Works
-              </span>
-              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                From scattered tasks to automated peace of mind in four steps.
-              </h2>
-              <p className="mt-3 text-slate-400 text-base sm:text-lg">
-                No drawn-out consulting retainers. We find the leaks, build the
-                fix, and measure the hours saved.
-              </p>
-            </motion.div>
-
-            <div className="relative">
-              {/* Connecting line on desktop */}
-              <div
-                aria-hidden="true"
-                className="hidden lg:block absolute top-12 left-10 right-10 h-0.5 bg-gradient-to-r from-accent/20 via-accent/60 to-accent/20"
-              />
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 relative">
-                {timelineSteps.map((step, idx) => (
-                  <motion.div
-                    key={step.step}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-60px" }}
-                    custom={idx * 0.1}
-                    variants={fadeUp}
-                    className="relative rounded-3xl bg-obsidian-900 border border-white/10 p-6 sm:p-7 flex flex-col justify-between hover:border-accent/40 transition-all"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-6">
-                        <div className="w-12 h-12 rounded-2xl bg-obsidian-950 border-2 border-accent text-accent font-display font-extrabold text-lg flex items-center justify-center shadow-accent-glow">
-                          {step.step}
-                        </div>
-                        <span className="px-3 py-1 rounded-full bg-accent/10 border border-accent/25 text-accent-light text-xs font-semibold">
-                          {step.timeframe}
-                        </span>
-                      </div>
-
-                      <h3 className="font-display text-xl font-bold text-white mb-2.5">
-                        {step.title}
-                      </h3>
-                      <p className="text-sm text-slate-400 leading-relaxed">
-                        {step.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-slate-500">
-                      <span>Step {idx + 1} of 4</span>
-                      <span className="text-accent font-medium">● Active</span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            5. ABOUT ME SECTION
-           ========================================================= */}
-        <section
-          id="about"
-          className="py-20 sm:py-28 bg-obsidian-900/40 border-b border-white/[0.06]"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              {/* Headshot Column */}
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-80px" }}
-                variants={fadeUp}
-                className="lg:col-span-5"
-              >
-                <div className="relative mx-auto max-w-sm lg:max-w-none">
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-accent/30 via-accent/5 to-transparent blur-xl"
-                  />
-                  <div className="relative rounded-3xl bg-obsidian-900 border border-white/15 overflow-hidden shadow-card-hover">
-                    <div className="aspect-[4/5] w-full relative bg-obsidian-800">
-                      <img
-                        src="/shalom-bamai.png"
-                        alt="Shalom Bamai — Founder of Made by Kubo, Creative Technologist in Abuja, Nigeria"
-                        className="w-full h-full object-cover object-top"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/20 to-transparent" />
-                      <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-obsidian-950/85 backdrop-blur-md border border-white/10">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="font-display font-bold text-white text-base">
-                              Shalom Bamai
-                            </div>
-                            <div className="text-xs text-slate-300">
-                              Founder, Made by Kubo • B.Tech Cybersecurity
-                            </div>
-                          </div>
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent/15 border border-accent/30 text-accent text-xs font-semibold">
-                            <MapPin className="w-3 h-3" />
-                            Abuja, NG
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Story & "Why Work With Me" Column */}
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-80px" }}
-                custom={0.12}
-                variants={fadeUp}
-                className="lg:col-span-7 space-y-6"
-              >
-                <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                  04 • About Me
-                </span>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
-                  I&apos;m a Cybersecurity B.Tech graduate who became a builder.
-                </h2>
-
-                <div className="space-y-4 text-slate-300 text-base sm:text-lg leading-relaxed">
-                  <p>
-                    Hi, I&apos;m <strong className="text-white">Shalom Bamai</strong>,
-                    founder of <strong className="text-white">Made by Kubo</strong>{" "}
-                    here in Abuja, Nigeria.
-                  </p>
-                  <p>
-                    My security training is why I treat client data as a
-                    priority in every automation I build, and I bring the same
-                    discipline to design and development. Too many businesses
-                    glue tools together without checking who can see their
-                    customer records—or they buy complex software nobody on the
-                    team knows how to use.
-                  </p>
-                  <p>
-                    I build calm, reliable systems that take repetitive work off
-                    your team&apos;s plate while keeping your business safe.
-                  </p>
-                </div>
-
-                {/* Why work with me list */}
-                <div className="pt-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-                    Why Work With Me
-                  </h3>
-                  <div className="grid sm:grid-cols-3 gap-4">
-                    <div className="p-4 rounded-2xl bg-obsidian-900 border border-white/10">
-                      <div className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center mb-3">
-                        <Lock className="w-4 h-4" />
-                      </div>
-                      <div className="font-display font-bold text-white text-sm mb-1">
-                        Security-first
-                      </div>
-                      <p className="text-xs text-slate-400 leading-relaxed">
-                        Every automation and Notion workspace is locked down so
-                        client data stays private.
-                      </p>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-obsidian-900 border border-white/10">
-                      <div className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center mb-3">
-                        <MessageSquare className="w-4 h-4" />
-                      </div>
-                      <div className="font-display font-bold text-white text-sm mb-1">
-                        Plain language
-                      </div>
-                      <p className="text-xs text-slate-400 leading-relaxed">
-                        No confusing tech buzzwords. Your team will understand
-                        how everything works in minutes.
-                      </p>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-obsidian-900 border border-white/10">
-                      <div className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center mb-3">
-                        <Clock className="w-4 h-4" />
-                      </div>
-                      <div className="font-display font-bold text-white text-sm mb-1">
-                        Measurable results
-                      </div>
-                      <p className="text-xs text-slate-400 leading-relaxed">
-                        Every project is tied to hours saved, steps removed, or
-                        security gaps closed.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Download CV Button */}
-                  <div className="pt-6 flex flex-wrap items-center gap-4">
+                      <span>{item.label}</span>
+                      <ArrowRight className="w-4 h-4 text-muted" aria-hidden="true" />
+                    </a>
+                  ))}
+                  <div className="pt-2 flex flex-col gap-2">
                     <a
                       href="/Bamai-Shalom-Yakubu-CV.pdf"
                       download="Bamai-Shalom-Yakubu-CV.pdf"
-                      className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent text-obsidian-950 font-display font-bold text-sm sm:text-base hover:bg-accent-light transition-all shadow-accent-glow"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="min-h-[44px] px-4 rounded-sm bg-bg border border-line text-ink font-semibold text-sm inline-flex items-center justify-center gap-2"
                     >
-                      <Download className="w-4 h-4 sm:w-5 sm:h-5" />
-                      <span>Download My CV</span>
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                      <span>Download CV (PDF)</span>
                     </a>
-                    <span className="text-xs sm:text-sm text-slate-400">
-                      B.Tech Cybersecurity (FUT Minna) • Full Experience &amp; Certifications
-                    </span>
+                    <div className="font-mono text-xs text-muted text-center py-1 tabular-nums">
+                      Studio Pass: {totalStamps} of {maxStamps} interactive checks cleared
+                    </div>
                   </div>
                 </div>
               </motion.div>
-            </div>
-          </div>
-        </section>
+            )}
+          </AnimatePresence>
+        </header>
 
-        {/* =========================================================
-            6. PROOF (THREE CASE STUDY CARDS + TESTIMONIALS SLIDER)
-           ========================================================= */}
-        <section
-          id="proof"
-          className="py-20 sm:py-28 border-b border-white/[0.06]"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-80px" }}
-              variants={fadeUp}
-              className="max-w-2xl mb-12 sm:mb-16"
-            >
-              <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                05 • Proof & Case Studies
-              </span>
-              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                Real problems solved with clean systems.
-              </h2>
-              <p className="mt-3 text-slate-400 text-base sm:text-lg">
-                Here is how Notion workspaces, WhatsApp automation, and validation
-                systems perform in the real world.
-              </p>
-            </motion.div>
-
-            {/* Three Case Study Cards */}
-            <div className="grid lg:grid-cols-3 gap-6 sm:gap-7">
-              {caseStudies.map((study, idx) => (
-                <motion.article
-                  key={study.id}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-60px" }}
-                  custom={idx * 0.1}
-                  variants={fadeUp}
-                  className="rounded-3xl bg-obsidian-900 border border-white/10 hover:border-accent/45 p-6 sm:p-7 flex flex-col justify-between transition-all hover:shadow-card-hover"
-                >
-                  <div>
-                    {/* Top Category & Client Type */}
-                    <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
-                      <span className="px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent-light text-xs font-semibold">
-                        {study.category}
-                      </span>
-                      <span className="text-xs text-slate-400 font-medium">
-                        Client:{" "}
-                        <strong className="text-slate-200">
-                          {study.clientType}
-                        </strong>
-                      </span>
-                    </div>
-
-                    {/* Structured Layout: Client type, Problem, What I built */}
-                    <div className="space-y-4">
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                          Client Type
-                        </div>
-                        <div className="text-base font-display font-bold text-white mt-0.5">
-                          {study.clientType}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-red-300/90">
-                          Problem
-                        </div>
-                        <p className="text-sm text-slate-300 mt-1 leading-relaxed">
-                          {study.problem}
-                        </p>
-                      </div>
-
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-accent">
-                          What I Built
-                        </div>
-                        <p className="text-sm text-slate-200 mt-1 leading-relaxed">
-                          {study.whatIBuilt}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Large Bold Metric Result Box */}
-                  <div className="mt-6 pt-5 border-t border-white/10">
-                    <div className="p-4 rounded-2xl bg-obsidian-950 border border-accent/30">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
-                          Result
-                        </span>
-                        <span className="text-[10px] text-slate-400">
-                          {study.badgeNote}
-                        </span>
-                      </div>
-                      <div className="font-display text-xl sm:text-2xl font-extrabold text-white leading-tight">
-                        {study.primaryMetric}
-                      </div>
-                      <div className="text-xs sm:text-sm font-semibold text-accent-light mt-1">
-                        {study.secondaryMetric}
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-
-            {/* Testimonials Slider */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-60px" }}
-              variants={fadeUp}
-              className="mt-14 sm:mt-16 rounded-3xl bg-obsidian-900/90 border border-white/10 p-6 sm:p-10 relative overflow-hidden"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                    Client Feedback
-                  </span>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white mt-1">
-                    What business owners & founders say
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-2 self-start sm:self-auto">
-                  <button
-                    type="button"
-                    onClick={handlePrevTestimonial}
-                    aria-label="Previous testimonial"
-                    className="w-10 h-10 rounded-xl bg-obsidian-800 border border-white/10 hover:border-accent/50 flex items-center justify-center text-slate-200 transition-colors"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNextTestimonial}
-                    aria-label="Next testimonial"
-                    className="w-10 h-10 rounded-xl bg-obsidian-800 border border-white/10 hover:border-accent/50 flex items-center justify-center text-slate-200 transition-colors"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={testimonials[activeTestimonial].id}
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ duration: 0.3 }}
-                  className="grid md:grid-cols-12 gap-6 items-center"
-                >
-                  <div className="md:col-span-8">
-                    <p className="text-lg sm:text-xl text-slate-200 leading-relaxed italic">
-                      {testimonials[activeTestimonial].quote}
-                    </p>
-                  </div>
-                  <div className="md:col-span-4 md:border-l md:border-white/10 md:pl-6 flex flex-col justify-between">
-                    <div>
-                      <div className="font-display font-bold text-white text-base">
-                        {testimonials[activeTestimonial].name}
-                      </div>
-                      <div className="text-xs text-slate-400 mt-0.5">
-                        {testimonials[activeTestimonial].role}
-                      </div>
-                    </div>
-                    <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent/10 border border-accent/30 text-accent-light text-xs font-semibold self-start">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{testimonials[activeTestimonial].highlight}</span>
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Slider Dots */}
-              <div className="mt-6 flex items-center gap-2">
-                {testimonials.map((t, index) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setActiveTestimonial(index)}
-                    aria-label={`View testimonial ${index + 1}`}
-                    className={`h-2 rounded-full transition-all ${
-                      activeTestimonial === index
-                        ? "w-8 bg-accent"
-                        : "w-2 bg-white/20 hover:bg-white/40"
-                    }`}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            7. FREE OFFER / CTA SECTION
-           ========================================================= */}
-        <section
-          id="free-check"
-          className="py-20 sm:py-28 bg-gradient-to-b from-obsidian-950 via-obsidian-900 to-obsidian-950 relative"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="rounded-3xl bg-obsidian-900 border border-accent/35 p-6 sm:p-10 lg:p-12 shadow-card-hover relative overflow-hidden">
+        <main>
+          {/* =========================================================
+              1. HERO & LIVE WORKFLOW DIAGNOSTIC BOARD
+             ========================================================= */}
+          <section className="py-12 sm:py-20 lg:py-24 bg-bg">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                {/* Left Column: Offer Breakdown */}
-                <div className="lg:col-span-6 space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/15 border border-accent/40 text-accent-light text-xs font-bold uppercase tracking-wider">
-                    <span>Free 20-Minute Session • No Obligation</span>
-                  </div>
+                {/* Left Column: Clear 5-Second Pitch */}
+                <div className="lg:col-span-6 space-y-6 lg:pt-2">
+                  <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.03em] text-ink leading-[1.04]">
+                    I help businesses{" "}
+                    <span className="kubo-mark">streamline their operations.</span>
+                  </h1>
 
-                  <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.1]">
-                    Free Workflow &amp; Security Check
-                  </h2>
-
-                  <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-                    In 20 minutes on a call, we look at one workflow in your
-                    business and give you a clear one-page summary within 48
-                    hours. No sales pressure—just practical fixes you can use
-                    immediately.
+                  <p className="text-lg sm:text-[1.15rem] text-muted leading-relaxed max-w-[56ch]">
+                    I look at the boring, repetitive tasks your team does every
+                    day and automate them using AI and custom Notion systems,
+                    while keeping your client data secure.
                   </p>
 
-                  {/* What You Get */}
-                  <div className="space-y-3.5 pt-2">
-                    <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      What You Walk Away With:
+                  {/* Grounded Outcome Figure — clean ledger strip, no neon glow */}
+                  <div className="rounded-md bg-surface border border-line p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="font-mono text-2xl sm:text-3xl font-bold text-ink tracking-tight tabular-nums">
+                        10–15 hrs saved
+                      </div>
+                      <p className="text-sm text-muted mt-0.5">
+                        Per employee, per week across automated operations
+                      </p>
                     </div>
-
-                    <div className="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 flex items-start gap-3.5">
-                      <div className="w-8 h-8 rounded-xl bg-accent text-obsidian-950 font-display font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
-                        3
-                      </div>
-                      <div>
-                        <div className="font-display font-bold text-white text-base">
-                          3 time-wasters identified
-                        </div>
-                        <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                          We spot the exact repetitive tasks draining your
-                          team&apos;s hours every week.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 flex items-start gap-3.5">
-                      <div className="w-8 h-8 rounded-xl bg-accent text-obsidian-950 font-display font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
-                        1
-                      </div>
-                      <div>
-                        <div className="font-display font-bold text-white text-base">
-                          1 security risk uncovered
-                        </div>
-                        <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                          We check where your client data, shared links, or
-                          accounts are exposed.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 flex items-start gap-3.5">
-                      <div className="w-8 h-8 rounded-xl bg-accent text-obsidian-950 font-display font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
-                        1
-                      </div>
-                      <div>
-                        <div className="font-display font-bold text-white text-base">
-                          1 quick fix you can apply right away
-                        </div>
-                        <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                          A simple, plain-language action step to save time and
-                          tighten security this week.
-                        </p>
-                      </div>
+                    <div className="font-mono text-xs text-muted sm:text-right">
+                      Abuja, Nigeria
+                      <br />
+                      B.Tech Cybersecurity
                     </div>
                   </div>
+
+                  {/* Primary & Secondary Actions */}
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                    <a
+                      href="#free-check"
+                      onClick={(e) => scrollToSection(e, "#free-check")}
+                      className="kubo-key inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-sm bg-accent hover:bg-accent-hover text-white font-semibold text-base"
+                    >
+                      <span>Book a Free 20-min Check</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
+
+                    <a
+                      href="#arcade"
+                      onClick={(e) => scrollToSection(e, "#arcade")}
+                      className="kubo-key inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-sm bg-surface hover:bg-recessed border border-line text-ink font-semibold text-base"
+                    >
+                      <Gamepad2 className="w-4 h-4 text-muted" aria-hidden="true" />
+                      <span>Try the 3 Kubo games</span>
+                    </a>
+                  </div>
+
+                  <p className="text-sm text-muted max-w-[54ch]">
+                    Plain language, security-first builds, and a one-page
+                    findings sheet delivered within 48 hours of our call.
+                  </p>
                 </div>
 
-                {/* Right Column: Direct Booking Process (Email, WhatsApp & Socials) */}
+                {/* Right Column: Gamified Workflow Leak Diagnostic Board */}
                 <div className="lg:col-span-6">
-                  <div className="rounded-2xl bg-obsidian-950 border border-white/10 p-6 sm:p-8 space-y-6">
+                  <WorkflowDiagnosticBoard
+                    clearedIds={clearedLeakIds}
+                    onToggleLeak={handleToggleLeak}
+                    onReset={() => setClearedLeakIds([])}
+                    whatsappHref={quickWhatsAppUrl}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* =========================================================
+              2. SELECTED WORK — AZEEZA LAWAL PORTFOLIO + CLIENT SYSTEMS
+             ========================================================= */}
+          <section id="work" className="py-20 sm:py-28 bg-surface">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+              <div className="max-w-2xl mb-12">
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">
+                  Selected work: client websites and operational systems.
+                </h2>
+                <p className="mt-3 text-base sm:text-lg text-muted max-w-[60ch] leading-relaxed">
+                  From custom web portfolios to WhatsApp order automation and
+                  Notion validation tools, every project solves one concrete
+                  problem with measurable results.
+                </p>
+              </div>
+
+              {/* Featured Web Design Work: Azeeza Muhammad Lawal */}
+              <AzeezaShowcase onExplore={() => setExploredAzeeza(true)} />
+
+              {/* Operations Case Studies — Asymmetric Rhythm (2-up + full-width bottom card) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {CASE_STUDIES.map((study, index) => {
+                  const isWide = index === 2;
+                  return (
+                    <article
+                      key={study.id}
+                      className={`rounded-lg bg-bg border border-line p-6 sm:p-7 flex flex-col justify-between gap-6 ${
+                        isWide ? "lg:col-span-12" : "lg:col-span-6"
+                      }`}
+                    >
+                      <div
+                        className={
+                          isWide
+                            ? "grid lg:grid-cols-12 gap-6 items-start"
+                            : "space-y-4"
+                        }
+                      >
+                        <div className={isWide ? "lg:col-span-7 space-y-4" : "space-y-4"}>
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 className="text-xl sm:text-2xl font-bold text-ink">
+                              {study.clientType}
+                            </h3>
+                            <span className="font-mono text-xs text-muted">
+                              {study.category}
+                            </span>
+                          </div>
+
+                          <dl className="space-y-3 text-sm sm:text-base">
+                            <div>
+                              <dt className="font-mono text-xs font-semibold text-muted">
+                                Problem
+                              </dt>
+                              <dd className="text-ink mt-1 leading-relaxed">
+                                {study.problem}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="font-mono text-xs font-semibold text-muted">
+                                What I built
+                              </dt>
+                              <dd className="text-muted mt-1 leading-relaxed">
+                                {study.whatIBuilt}
+                              </dd>
+                            </div>
+                          </dl>
+                        </div>
+
+                        {/* Bold Result Block */}
+                        <div
+                          className={`rounded-md bg-surface border border-line p-4 sm:p-5 ${
+                            isWide ? "lg:col-span-5" : ""
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <span className="font-mono text-xs font-semibold text-muted">
+                              Result
+                            </span>
+                            <span className="font-mono text-xs text-muted">
+                              {study.note}
+                            </span>
+                          </div>
+                          <div className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight leading-snug tabular-nums">
+                            {study.primaryResult}
+                          </div>
+                          <p className="text-sm font-medium text-muted mt-1">
+                            {study.secondaryResult}
+                          </p>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* =========================================================
+              3. THE KUBO ARCADE — BRAINSWEEP, TILECRAFT, STACK FOUR
+             ========================================================= */}
+          <ArcadeSection
+            completedGames={completedGames}
+            onGameComplete={handleGameComplete}
+          />
+
+          {/* =========================================================
+              4. SERVICES LEDGER & INTERACTIVE 4-STEP PROCESS
+             ========================================================= */}
+          <section id="systems" className="py-20 sm:py-28 bg-bg">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-20">
+              {/* Services Ledger (table-like structure where hairlines do a real job) */}
+              <div>
+                <div className="max-w-2xl mb-10">
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">
+                    Four ways I save your team time and protect client data.
+                  </h2>
+                  <p className="mt-3 text-base sm:text-lg text-muted max-w-[58ch] leading-relaxed">
+                    Every service has one clear scope, a plain outcome for your
+                    staff, and a timeframe or number you can check.
+                  </p>
+                </div>
+
+                <div className="rounded-lg bg-surface border border-line overflow-hidden">
+                  <div className="divide-y divide-line">
+                    {SERVICES.map((service) => (
+                      <div
+                        key={service.name}
+                        className="p-5 sm:p-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start"
+                      >
+                        <div className="lg:col-span-3">
+                          <h3 className="text-lg font-bold text-ink">
+                            {service.name}
+                          </h3>
+                        </div>
+
+                        <div className="lg:col-span-5 space-y-1.5">
+                          <p className="text-base font-medium text-ink leading-snug">
+                            {service.whatItIs}
+                          </p>
+                          <p className="text-sm text-muted leading-relaxed">
+                            {service.outcome}
+                          </p>
+                        </div>
+
+                        <div className="lg:col-span-4 lg:text-right flex flex-col lg:items-end justify-between gap-2">
+                          <span className="font-mono text-sm font-semibold text-ink tabular-nums">
+                            {service.result}
+                          </span>
+                          <a
+                            href="#free-check"
+                            onClick={(e) => scrollToSection(e, "#free-check")}
+                            className="kubo-key inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-accent hover:text-accent-hover"
+                          >
+                            <span>Ask about this</span>
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* How It Works — Real 4-step sequence with interactive selector */}
+              <div id="how-it-works">
+                <div className="max-w-2xl mb-10">
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">
+                    How a project runs from first call to measured results.
+                  </h2>
+                  <p className="mt-3 text-base sm:text-lg text-muted max-w-[58ch] leading-relaxed">
+                    Select any step to see what happens and what you receive.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Step Selector List */}
+                  <div
+                    role="tablist"
+                    aria-label="Four project steps"
+                    className="lg:col-span-5 flex flex-col gap-2"
+                  >
+                    {PROCESS_STEPS.map((item, idx) => {
+                      const active = activeStepIdx === idx;
+                      return (
+                        <button
+                          key={item.step}
+                          role="tab"
+                          type="button"
+                          aria-selected={active}
+                          onClick={() => setActiveStepIdx(idx)}
+                          className={`kubo-key relative text-left min-h-[56px] px-4 py-3.5 rounded-md border flex items-center justify-between gap-3 ${
+                            active
+                              ? "border-console-bg text-white"
+                              : "bg-surface border-line text-ink hover:border-line-strong"
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="process-step-bg"
+                              transition={{
+                                duration: 0.22,
+                                ease: [0.2, 0.8, 0.2, 1],
+                              }}
+                              className="absolute inset-0 rounded-md bg-console-bg"
+                            />
+                          )}
+                          <span className="relative z-10 flex items-center gap-3">
+                            <span
+                              className={`font-mono text-sm font-semibold w-6 tabular-nums ${
+                                active ? "text-console-accent" : "text-muted"
+                              }`}
+                            >
+                              {item.step}.
+                            </span>
+                            <span className="font-semibold text-base">
+                              {item.title}
+                            </span>
+                          </span>
+                          <span
+                            className={`relative z-10 font-mono text-xs shrink-0 ${
+                              active ? "text-console-muted" : "text-muted"
+                            }`}
+                          >
+                            {item.timeframe}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Step Detail Panel */}
+                  <div className="lg:col-span-7 rounded-lg bg-surface border border-line p-6 sm:p-8 min-h-[250px] flex flex-col justify-between">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={currentStep.step}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+                        className="space-y-4"
+                      >
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="font-mono text-sm font-semibold text-muted tabular-nums">
+                            Step {currentStep.step} of 4
+                          </span>
+                          <span className="font-mono text-xs font-medium px-2.5 py-1 rounded-sm bg-recessed text-ink">
+                            {currentStep.timeframe}
+                          </span>
+                        </div>
+
+                        <h3 className="text-2xl sm:text-3xl font-bold text-ink">
+                          {currentStep.title}
+                        </h3>
+
+                        <p className="text-base sm:text-lg text-muted leading-relaxed max-w-[58ch]">
+                          {currentStep.detail}
+                        </p>
+
+                        <div className="pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="font-mono text-xs text-muted">
+                            What you get at this stage
+                          </span>
+                          <span className="text-sm font-semibold text-ink">
+                            {currentStep.deliverable}
+                          </span>
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* =========================================================
+              5. ABOUT SHALOM & TYPOGRAPHIC CLIENT NOTES
+             ========================================================= */}
+          <section id="about" className="py-20 sm:py-28 bg-surface">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-20">
+              <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                {/* Portrait with explicit width & height and flat treatment */}
+                <figure className="lg:col-span-5 max-w-sm lg:max-w-none">
+                  <div className="rounded-lg overflow-hidden border border-line bg-recessed">
+                    <img
+                      src="/shalom-bamai.png"
+                      alt="Shalom Bamai, founder of Made by Kubo in Abuja, Nigeria"
+                      width={480}
+                      height={580}
+                      className="w-full h-auto aspect-[4/5] object-cover object-top block"
+                    />
+                  </div>
+                  <figcaption className="mt-3 flex items-baseline justify-between gap-3 text-sm">
+                    <span className="font-semibold text-ink">Shalom Bamai</span>
+                    <span className="font-mono text-xs text-muted">
+                      B.Tech Cybersecurity, FUT Minna
+                    </span>
+                  </figcaption>
+                </figure>
+
+                {/* First-Person Story & Principles */}
+                <div className="lg:col-span-7 space-y-6">
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">
+                    I’m a Cybersecurity B.Tech graduate who became a builder.
+                  </h2>
+
+                  <div className="space-y-4 text-base sm:text-lg text-muted leading-relaxed max-w-[60ch]">
+                    <p>
+                      Hi, I’m <strong className="text-ink">Shalom Bamai</strong>,
+                      founder of <strong className="text-ink">Made by Kubo</strong>{" "}
+                      in Abuja, Nigeria.
+                    </p>
+                    <p>
+                      My security training is why I treat client data as a
+                      priority in every automation I build, and I bring the same
+                      discipline to web design, software engineering, and
+                      browser games. Too many teams glue tools together without
+                      checking who can open customer files, or pay for software
+                      nobody knows how to run.
+                    </p>
+                    <p>
+                      I build calm, reliable systems that take repetitive work
+                      off your team’s plate while keeping your records locked
+                      down.
+                    </p>
+                  </div>
+
+                  {/* Three Principles — clean type grid, no icon card boilerplate */}
+                  <dl className="grid sm:grid-cols-3 gap-6 pt-4 border-t border-line">
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                        Simple 1-Step Process
-                      </span>
-                      <h3 className="font-display text-xl sm:text-2xl font-bold text-white mt-1">
-                        How to Book Your Free Check
+                      <dt className="font-bold text-base text-ink">
+                        Security-first
+                      </dt>
+                      <dd className="text-sm text-muted mt-1 leading-relaxed">
+                        Every automation and Notion workspace is locked down so
+                        client data stays private.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-bold text-base text-ink">
+                        Plain language
+                      </dt>
+                      <dd className="text-sm text-muted mt-1 leading-relaxed">
+                        No confusing buzzwords. Your staff understand how
+                        everything works in minutes.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-bold text-base text-ink">
+                        Measurable results
+                      </dt>
+                      <dd className="text-sm text-muted mt-1 leading-relaxed">
+                        Every project is tied to hours saved, steps removed, or
+                        security gaps closed.
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {/* CV Download Action */}
+                  <div className="pt-2 flex flex-wrap items-center gap-4">
+                    <a
+                      href="/Bamai-Shalom-Yakubu-CV.pdf"
+                      download="Bamai-Shalom-Yakubu-CV.pdf"
+                      className="kubo-key inline-flex items-center gap-2 min-h-[48px] px-5 rounded-sm bg-console-bg hover:bg-console-surface text-console-text font-semibold text-sm sm:text-base"
+                    >
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                      <span>Download my CV (PDF)</span>
+                    </a>
+                    <span className="text-sm text-muted">
+                      Full background, security internships, and certifications.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Typographic Client Notes (NO carousel, NO thick side borders) */}
+              <div className="pt-12 border-t border-line">
+                <h3 className="text-2xl font-bold text-ink mb-8">
+                  Notes from teams and founders
+                </h3>
+                <div className="grid md:grid-cols-3 gap-8">
+                  {CLIENT_NOTES.map((note) => (
+                    <figure
+                      key={note.id}
+                      className="flex flex-col justify-between gap-5"
+                    >
+                      <blockquote className="text-base text-ink leading-relaxed">
+                        <span
+                          aria-hidden="true"
+                          className="font-mono text-2xl leading-none text-muted block mb-1"
+                        >
+                          “
+                        </span>
+                        {note.quote}”
+                      </blockquote>
+                      <figcaption className="pt-4 border-t border-line space-y-1">
+                        <div className="font-semibold text-sm text-ink">
+                          {note.author}
+                        </div>
+                        <div className="text-xs text-muted">{note.context}</div>
+                        <div className="font-mono text-xs text-ink pt-1 tabular-nums">
+                          {note.metric}
+                        </div>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* =========================================================
+              6. FREE WORKFLOW & SECURITY CHECK + STUDIO PASS SUMMARY
+             ========================================================= */}
+          <section id="free-check" className="py-20 sm:py-28 bg-recessed">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+              <div className="rounded-lg bg-surface border border-line p-6 sm:p-10 lg:p-12">
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                  {/* Left: Offer Breakdown & Studio Pass Readout */}
+                  <div className="lg:col-span-6 space-y-6">
+                    <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink leading-tight">
+                      Free Workflow &amp; Security Check
+                    </h2>
+                    <p className="text-base sm:text-lg text-muted leading-relaxed max-w-[54ch]">
+                      Spend 20 minutes walking me through one workflow. Within
+                      48 hours I send a plain-language one-page sheet you can
+                      act on right away.
+                    </p>
+
+                    {/* 3 Concrete Takeaways */}
+                    <dl className="divide-y divide-line border-y border-line">
+                      <div className="py-4 flex items-baseline gap-4">
+                        <dt className="font-mono text-2xl font-bold text-ink w-8 shrink-0 tabular-nums">
+                          3
+                        </dt>
+                        <dd>
+                          <div className="font-bold text-base text-ink">
+                            Time-wasters identified
+                          </div>
+                          <p className="text-sm text-muted mt-0.5">
+                            The exact repetitive tasks draining your team’s
+                            hours every week.
+                          </p>
+                        </dd>
+                      </div>
+                      <div className="py-4 flex items-baseline gap-4">
+                        <dt className="font-mono text-2xl font-bold text-ink w-8 shrink-0 tabular-nums">
+                          1
+                        </dt>
+                        <dd>
+                          <div className="font-bold text-base text-ink">
+                            Security risk uncovered
+                          </div>
+                          <p className="text-sm text-muted mt-0.5">
+                            Where client data, shared links, or accounts are
+                            currently exposed.
+                          </p>
+                        </dd>
+                      </div>
+                      <div className="py-4 flex items-baseline gap-4">
+                        <dt className="font-mono text-2xl font-bold text-ink w-8 shrink-0 tabular-nums">
+                          1
+                        </dt>
+                        <dd>
+                          <div className="font-bold text-base text-ink">
+                            Quick fix you can apply this week
+                          </div>
+                          <p className="text-sm text-muted mt-0.5">
+                            A direct action step to save time and tighten
+                            security immediately.
+                          </p>
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {/* Live Studio Pass Stamp Summary */}
+                    <div className="rounded-md bg-bg border border-line p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-sm text-ink">
+                          Your Studio Pass
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-ink tabular-nums">
+                          {totalStamps} / {maxStamps} cleared
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+                        {[
+                          {
+                            label: "Workflow check",
+                            done: hasDiagnosticStamp,
+                          },
+                          {
+                            label: "Azeeza doors",
+                            done: exploredAzeeza,
+                          },
+                          {
+                            label: "BrainSweep",
+                            done: completedGames.includes("brainsweep"),
+                          },
+                          {
+                            label: "TileCraft",
+                            done: completedGames.includes("tilecraft"),
+                          },
+                          {
+                            label: "Stack Four",
+                            done: completedGames.includes("stackfour"),
+                          },
+                        ].map((stamp) => (
+                          <div
+                            key={stamp.label}
+                            className={`px-2.5 py-1.5 rounded-sm border flex items-center gap-1.5 ${
+                              stamp.done
+                                ? "bg-success-bg border-success text-success font-semibold"
+                                : "bg-surface border-line text-muted"
+                            }`}
+                          >
+                            {stamp.done ? (
+                              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className="w-2.5 h-2.5 rounded-full border border-line-strong shrink-0"
+                              />
+                            )}
+                            <span className="truncate">{stamp.label}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {flaggedLabels.length > 0 && (
+                        <p className="text-xs text-muted">
+                          Your WhatsApp and email buttons are pre-filled with
+                          the {flaggedLabels.length} workflow{" "}
+                          {flaggedLabels.length === 1
+                            ? "bottleneck"
+                            : "bottlenecks"}{" "}
+                          you flagged (~{flaggedHours} hrs/wk).
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Direct 1-Step Booking (WhatsApp, Email & Socials) */}
+                  <div className="lg:col-span-6 rounded-md bg-bg border border-line p-6 sm:p-8 space-y-6">
+                    <div>
+                      <h3 className="text-2xl font-bold text-ink">
+                        How to book your free check
                       </h3>
-                      <p className="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
-                        No long forms to fill out. Simply{" "}
-                        <strong className="text-white">
-                          chat me on WhatsApp
-                        </strong>{" "}
-                        or{" "}
-                        <strong className="text-white">send an email</strong>{" "}
-                        with your business name and the biggest repetitive task
-                        you want to automate, and we&apos;ll lock in a
-                        20-minute time slot.
+                      <p className="text-base text-muted mt-2 leading-relaxed">
+                        No long forms. Send me a message on{" "}
+                        <strong className="text-ink">WhatsApp</strong> or{" "}
+                        <strong className="text-ink">email</strong> with your
+                        business name and the biggest repetitive task you want
+                        fixed, and we will pick a 20-minute slot.
                       </p>
                     </div>
 
-                    {/* Primary Direct Action Buttons */}
-                    <div className="grid sm:grid-cols-2 gap-3.5">
+                    <div className="grid sm:grid-cols-2 gap-3">
                       <a
                         href={quickWhatsAppUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-xl bg-accent text-obsidian-950 font-display font-bold text-base hover:bg-accent-light transition-all shadow-accent-glow"
+                        className="kubo-key inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-sm bg-accent hover:bg-accent-hover text-white font-semibold text-base"
                       >
-                        <MessageSquare className="w-5 h-5 fill-obsidian-950" />
+                        <MessageSquare className="w-4 h-4" aria-hidden="true" />
                         <span>Chat on WhatsApp</span>
                       </a>
 
                       <a
                         href={directEmailUrl}
-                        className="inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-accent/40 text-white font-display font-bold text-base transition-all"
+                        className="kubo-key inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-sm bg-surface hover:bg-recessed border border-line text-ink font-semibold text-base"
                       >
-                        <Mail className="w-5 h-5 text-accent" />
-                        <span>Send an Email</span>
+                        <Mail className="w-4 h-4 text-muted" aria-hidden="true" />
+                        <span>Send an email</span>
                       </a>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-obsidian-900/90 border border-white/10 space-y-2.5 text-xs sm:text-sm">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-slate-400">WhatsApp:</span>
-                        <a
-                          href={quickWhatsAppUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono font-semibold text-accent-light hover:underline"
-                        >
-                          0813 371 0146
-                        </a>
+                    {/* Direct Contact Ledger */}
+                    <dl className="rounded-sm bg-surface border border-line divide-y divide-line text-sm">
+                      <div className="px-4 py-3 flex items-center justify-between gap-3">
+                        <dt className="text-muted">WhatsApp</dt>
+                        <dd>
+                          <a
+                            href={quickWhatsAppUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-mono font-semibold text-ink hover:text-accent tabular-nums"
+                          >
+                            0813 371 0146
+                          </a>
+                        </dd>
                       </div>
-                      <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/5">
-                        <span className="text-slate-400">Direct email:</span>
-                        <a
-                          href="mailto:madebykubo@gmail.com"
-                          className="font-mono font-semibold text-accent-light hover:underline"
-                        >
-                          madebykubo@gmail.com
-                        </a>
+                      <div className="px-4 py-3 flex items-center justify-between gap-3">
+                        <dt className="text-muted">Email</dt>
+                        <dd>
+                          <a
+                            href="mailto:madebykubo@gmail.com"
+                            className="font-mono font-semibold text-ink hover:text-accent"
+                          >
+                            madebykubo@gmail.com
+                          </a>
+                        </dd>
                       </div>
-                    </div>
+                    </dl>
 
-                    {/* Social Media Profiles Option */}
-                    <div className="pt-5 border-t border-white/10 space-y-3.5">
-                      <p className="text-xs sm:text-sm text-slate-400">
-                        Prefer social media? You can also reach out directly
-                        through any of my profiles:
+                    {/* Social Profiles */}
+                    <div className="pt-4 border-t border-line space-y-3">
+                      <p className="text-sm text-muted">
+                        Prefer social media? Reach out directly on any of my
+                        profiles:
                       </p>
-
                       <div className="grid grid-cols-2 gap-2.5">
-                        <a
-                          href="https://www.linkedin.com/in/bamai-shalom-b13604132"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-between px-4 py-3 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm font-medium text-slate-200 hover:text-accent transition-all"
-                        >
-                          <span>LinkedIn</span>
-                          <ExternalLink className="w-4 h-4 text-slate-400" />
-                        </a>
-
-                        <a
-                          href="https://www.instagram.com/madebykubo"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-between px-4 py-3 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm font-medium text-slate-200 hover:text-accent transition-all"
-                        >
-                          <span>Instagram</span>
-                          <ExternalLink className="w-4 h-4 text-slate-400" />
-                        </a>
-
-                        <a
-                          href="https://www.notion.com/@madebykubo"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-between px-4 py-3 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm font-medium text-slate-200 hover:text-accent transition-all"
-                        >
-                          <span>Notion</span>
-                          <ExternalLink className="w-4 h-4 text-slate-400" />
-                        </a>
-
-                        <a
-                          href="https://youtube.com/@madebykubo"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-between px-4 py-3 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm font-medium text-slate-200 hover:text-accent transition-all"
-                        >
-                          <span>YouTube</span>
-                          <ExternalLink className="w-4 h-4 text-slate-400" />
-                        </a>
+                        {SOCIAL_PROFILES.map((profile) => (
+                          <a
+                            key={profile.name}
+                            href={profile.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="kubo-key min-h-[44px] px-4 rounded-sm bg-surface border border-line hover:border-line-strong text-sm font-medium text-ink inline-flex items-center justify-between"
+                          >
+                            <span>{profile.name}</span>
+                            <ArrowUpRight
+                              className="w-4 h-4 text-muted"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        ))}
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
+        </main>
 
-      {/* =========================================================
-          8. FOOTER SECTION
-         ========================================================= */}
-      <footer className="border-t border-white/10 bg-obsidian-950 py-14 sm:py-16 relative z-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
+        {/* =========================================================
+            7. FOOTER — CRAFTED TO MATCH THE CONSOLE HARDWARE TONE
+           ========================================================= */}
+        <footer className="console-zone bg-console-bg text-console-text py-14 sm:py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-console-line">
+              <div className="md:col-span-5 space-y-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/made-by-kubo-logo.jpg"
+                    alt="Made by Kubo logo"
+                    width={40}
+                    height={40}
+                    className="w-10 h-10 rounded-full object-cover border border-console-line"
+                  />
+                  <span className="font-bold text-xl text-console-text">
+                    Made by Kubo
+                  </span>
+                </div>
+                <p className="text-sm text-console-muted max-w-[42ch] leading-relaxed">
+                  Shalom Bamai, creative technologist in Abuja, Nigeria.
+                  Workflow automation, Notion systems, cybersecurity checks,
+                  client websites, and browser games.
+                </p>
+              </div>
+
+              {/* Games & Work Quick Links */}
+              <div className="md:col-span-3 space-y-2.5">
+                <h2 className="font-mono text-xs font-semibold text-console-muted">
+                  Shipped work
+                </h2>
+                <ul className="space-y-2 text-sm">
+                  <li>
+                    <a
+                      href="https://azeezalawal.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                    >
+                      <span>Azeeza Lawal Portfolio</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://brainsweep.madebykubo.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                    >
+                      <span>BrainSweep</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://tilecraft.madebykubo.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                    >
+                      <span>TileCraft</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://stackfour.madebykubo.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                    >
+                      <span>Stack Four</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Profiles & Contact */}
+              <div className="md:col-span-4 space-y-2.5">
+                <h2 className="font-mono text-xs font-semibold text-console-muted">
+                  Connect
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {SOCIAL_PROFILES.map((profile) => (
+                    <a
+                      key={profile.name}
+                      href={profile.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="kubo-key min-h-[44px] px-3.5 rounded-sm bg-console-surface border border-console-line hover:border-console-accent text-sm text-console-text inline-flex items-center gap-1.5"
+                    >
+                      <span>{profile.name}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  ))}
+                  <a
+                    href="mailto:madebykubo@gmail.com"
+                    className="kubo-key min-h-[44px] px-3.5 rounded-sm bg-console-surface border border-console-line hover:border-console-accent text-sm font-mono text-console-text inline-flex items-center gap-1.5"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    <span>madebykubo@gmail.com</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Row + Business Card QR Quick Downloads */}
+            <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-xs text-console-muted">
+              <div>
+                © {new Date().getFullYear()} Made by Kubo, Abuja, Nigeria.
+              </div>
+
+              <div className="flex items-center gap-3 p-2.5 rounded-md bg-console-surface border border-console-line">
                 <img
-                  src="/made-by-kubo-logo.jpg"
-                  alt="Made by Kubo Logo"
-                  className="w-10 h-10 rounded-full object-cover border border-white/15"
+                  src="/madebykubo-qr-print.png"
+                  alt="QR code for madebykubo.vercel.app"
+                  width={48}
+                  height={48}
+                  className="w-12 h-12 rounded-sm block bg-white"
                 />
-                <span className="font-display font-bold text-xl text-white">
-                  Made by Kubo
-                </span>
-              </div>
-              <p className="text-sm text-slate-400">
-                Shalom Bamai • Creative Technologist • Made by Kubo, Abuja,
-                Nigeria
-              </p>
-            </div>
-
-            {/* Social & Contact Links */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <a
-                href="https://www.linkedin.com/in/bamai-shalom-b13604132"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm text-slate-200 hover:text-accent transition-all"
-              >
-                <span>LinkedIn</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://www.notion.com/@madebykubo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm text-slate-200 hover:text-accent transition-all"
-              >
-                <span>Notion</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://www.instagram.com/madebykubo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm text-slate-200 hover:text-accent transition-all"
-              >
-                <span>Instagram</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://youtube.com/@madebykubo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 hover:border-accent/50 text-sm text-slate-200 hover:text-accent transition-all"
-              >
-                <span>YouTube</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="mailto:madebykubo@gmail.com"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-accent/10 border border-accent/30 hover:bg-accent hover:text-obsidian-950 text-sm font-medium text-accent-light transition-all"
-              >
-                <Mail className="w-4 h-4" />
-                <span>madebykubo@gmail.com</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-slate-500">
-            <div className="space-y-1 text-center sm:text-left">
-              <div>
-                © {new Date().getFullYear()} Made by Kubo, Abuja, Nigeria. All
-                rights reserved.
-              </div>
-              <div>
-                Designed &amp; built by Shalom Bamai — Security-first AI &amp;
-                Notion Systems.
-              </div>
-            </div>
-
-            {/* Business Card QR Code Quick Access */}
-            <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-obsidian-900 border border-white/10">
-              <img
-                src="/madebykubo-qr-dark.png"
-                alt="QR Code for https://madebykubo.vercel.app/"
-                className="w-12 h-12 rounded-lg border border-accent/30"
-              />
-              <div className="text-left pr-2">
-                <div className="text-slate-200 font-semibold text-xs">
-                  Business Card QR
-                </div>
-                <div className="flex items-center gap-2 mt-1">
-                  <a
-                    href="/madebykubo-qr-dark.png"
-                    download="madebykubo-qr-dark.png"
-                    className="text-[11px] text-accent hover:underline font-medium"
-                  >
-                    Dark PNG
-                  </a>
-                  <span className="text-slate-600">•</span>
-                  <a
-                    href="/madebykubo-qr-print.png"
-                    download="madebykubo-qr-print.png"
-                    className="text-[11px] text-accent hover:underline font-medium"
-                  >
-                    Print PNG
-                  </a>
-                  <span className="text-slate-600">•</span>
-                  <a
-                    href="/madebykubo-qr.svg"
-                    download="madebykubo-qr.svg"
-                    className="text-[11px] text-accent hover:underline font-medium"
-                  >
-                    Vector SVG
-                  </a>
+                <div className="pr-1">
+                  <div className="text-console-text font-semibold text-xs">
+                    Business Card QR
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5 mt-1">
+                    <a
+                      href="/madebykubo-qr-dark.png"
+                      download="madebykubo-qr-dark.png"
+                      className="text-console-accent hover:underline"
+                    >
+                      Dark PNG
+                    </a>
+                    <a
+                      href="/madebykubo-qr-print.png"
+                      download="madebykubo-qr-print.png"
+                      className="text-console-accent hover:underline"
+                    >
+                      Print PNG
+                    </a>
+                    <a
+                      href="/madebykubo-qr.svg"
+                      download="madebykubo-qr.svg"
+                      className="text-console-accent hover:underline"
+                    >
+                      Vector SVG
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </footer>
+        </footer>
 
-      {/* =========================================================
-          FLOATING WHATSAPP CTA BUTTON (MOBILE-FIRST QR VISITORS)
-         ========================================================= */}
-      <a
-        href={quickWhatsAppUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp for a Free 20-Min Check"
-        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-accent text-obsidian-950 font-display font-bold text-sm shadow-accent-glow hover:bg-accent-light hover:scale-105 transition-all"
-      >
-        <MessageSquare className="w-5 h-5 fill-obsidian-950" />
-        <span className="pr-1">Chat on WhatsApp</span>
-      </a>
-    </div>
+        {/* =========================================================
+            FLOATING WHATSAPP BUTTON (FLAT, CRISP, 48PX TAP TARGET)
+           ========================================================= */}
+        <a
+          href={quickWhatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with Shalom on WhatsApp"
+          className="kubo-key fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 min-h-[48px] px-4 rounded-full bg-accent hover:bg-accent-hover text-white font-semibold text-sm border border-surface"
+        >
+          <MessageSquare className="w-4 h-4" aria-hidden="true" />
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </MotionConfig>
   );
 }

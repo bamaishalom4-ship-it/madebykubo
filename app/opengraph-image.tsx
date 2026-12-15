@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Shalom Bamai | Made by Kubo — Streamline Operations & Secure Client Data";
+export const alt = "Shalom Bamai — Made by Kubo, Abuja, Nigeria";
 export const size = {
   width: 1200,
   height: 630,
@@ -18,11 +18,9 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#07080C",
-          backgroundImage:
-            "radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.25), transparent 55%)",
+          backgroundColor: "#F4F6F9",
           padding: "64px 72px",
-          color: "#F8FAFC",
+          color: "#0E1520",
           fontFamily: "sans-serif",
         }}
       >
@@ -38,69 +36,76 @@ export default async function Image() {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "12px",
-              padding: "10px 20px",
-              borderRadius: "999px",
-              backgroundColor: "rgba(16, 185, 129, 0.12)",
-              border: "1px solid rgba(16, 185, 129, 0.4)",
+              gap: "14px",
             }}
           >
             <div
               style={{
-                width: "10px",
-                height: "10px",
+                width: "44px",
+                height: "44px",
                 borderRadius: "999px",
-                backgroundColor: "#10B981",
-              }}
-            />
-            <span
-              style={{
-                color: "#34D399",
-                fontSize: "18px",
-                fontWeight: 700,
-                letterSpacing: "0.08em",
+                backgroundColor: "#121923",
+                color: "#F2F5F9",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontWeight: 800,
+                fontSize: "20px",
               }}
             >
-              MADE BY KUBO • ABUJA, NIGERIA
+              MK
+            </div>
+            <span style={{ fontSize: "24px", fontWeight: 700 }}>
+              Made by Kubo
             </span>
           </div>
           <span
             style={{
-              color: "#94A3B8",
+              color: "#465466",
               fontSize: "20px",
               fontWeight: 500,
             }}
           >
-            Shalom Bamai • Creative Technologist
+            Shalom Bamai, Abuja, Nigeria
           </span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <div
             style={{
-              fontSize: "64px",
+              fontSize: "66px",
               fontWeight: 800,
-              lineHeight: 1.08,
+              lineHeight: 1.04,
               letterSpacing: "-0.03em",
-              color: "#F8FAFC",
+              color: "#0E1520",
               display: "flex",
               flexDirection: "column",
             }}
           >
-            <span>I help businesses streamline</span>
-            <span style={{ color: "#10B981" }}>their operations.</span>
+            <span>I help businesses</span>
+            <span
+              style={{
+                backgroundColor: "#DCE8FB",
+                padding: "4px 16px 8px",
+                alignSelf: "flex-start",
+                marginTop: "6px",
+                borderRadius: "6px",
+              }}
+            >
+              streamline their operations.
+            </span>
           </div>
           <p
             style={{
               fontSize: "26px",
-              color: "#94A3B8",
-              maxWidth: "900px",
-              lineHeight: 1.45,
+              color: "#465466",
+              maxWidth: "880px",
+              lineHeight: 1.4,
               margin: 0,
             }}
           >
-            Automating repetitive daily tasks with AI and custom Notion systems
-            — while keeping your client data secure.
+            AI automation, custom Notion systems, client data security, web
+            portfolios, and browser games.
           </p>
         </div>
 
@@ -109,20 +114,19 @@ export default async function Image() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(255,255,255,0.1)",
-            paddingTop: "28px",
+            borderTop: "2px solid #D4DCE6",
+            paddingTop: "26px",
           }}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "16px",
-              backgroundColor: "#10B981",
-              color: "#04130E",
+              backgroundColor: "#0B52CC",
+              color: "#FFFFFF",
               padding: "14px 26px",
-              borderRadius: "14px",
-              fontWeight: 800,
+              borderRadius: "10px",
+              fontWeight: 700,
               fontSize: "22px",
             }}
           >
@@ -130,15 +134,12 @@ export default async function Image() {
           </div>
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              color: "#E2E8F0",
+              color: "#0E1520",
               fontSize: "22px",
               fontWeight: 600,
             }}
           >
-            Book a Free 20-min Workflow & Security Check →
+            madebykubo.vercel.app
           </div>
         </div>
       </div>

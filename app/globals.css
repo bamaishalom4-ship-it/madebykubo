@@ -3,49 +3,156 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  /* Cool studio desk palette — every pair calculated against WCAG 2.2 AA */
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-recessed: #e8eef5;
+
+  --text: #0e1520;           /* 16.91:1 on --bg, 18.31:1 on --surface */
+  --text-muted: #465466;     /* 7.13:1 on --bg, 7.72:1 on --surface */
+  --text-recessed: #3e4c5e;  /* 7.49:1 on --surface-recessed */
+
+  --line: #d4dce6;
+  --line-strong: #74849a;    /* 3.81:1 on --surface (passes 3:1 UI) */
+
+  /* Restrained primary colour — used only for primary action & highlight mark */
+  --accent: #0b52cc;         /* 6.79:1 white text / 6.27:1 on --bg */
+  --accent-hover: #083fa0;   /* 9.42:1 white text */
+  --highlight-bg: #dce8fb;   /* 14.81:1 with --text */
+
+  /* Tactile hardware console palette (Arcade & Footer) */
+  --console-bg: #121923;
+  --console-surface: #1b2533;
+  --console-line: #2f3e52;
+  --console-text: #f2f5f9;   /* 16.15:1 on --console-bg */
+  --console-muted: #a6b4c6;  /* 8.38:1 on --console-bg, 7.33:1 on --console-surface */
+  --console-accent: #6ea8ff; /* 7.32:1 on --console-bg */
+
+  /* Semantic feedback states (never colour alone — always paired with text/icon) */
+  --success: #0c6b4b;        /* 5.67:1 on --success-bg */
+  --success-bg: #e2f3ec;
+  --danger: #b42318;         /* 5.76:1 on --danger-bg */
+  --danger-bg: #fdecec;
+
+  /* Shape scale (concentric nesting: inner = outer - padding) */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
-  background-color: #07080C;
-  color: #F8FAFC;
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 16px;
 }
 
 body {
-  background-color: #07080C;
-  color: #F8FAFC;
-  overflow-x: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1, "liga" 1;
 }
 
-/* Subtle grid texture */
-.bg-grid-pattern {
-  background-size: 48px 48px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
 }
 
-/* Custom subtle scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
+p {
+  text-wrap: pretty;
 }
-::-webkit-scrollbar-track {
-  background: #07080C;
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
-::-webkit-scrollbar-thumb {
-  background: #1E2433;
+
+/* Tactile drafting-dot texture using flat SVG tile (zero gradients) */
+.bg-workbench-dots {
+  background-color: var(--surface-recessed);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23b6c3d4'/%3E%3C/svg%3E");
+  background-size: 20px 20px;
+}
+
+/* One creative in-text highlight: Kubo tile-snap registration mark */
+.kubo-mark {
+  position: relative;
+  display: inline-block;
+  background-color: var(--highlight-bg);
+  color: var(--text);
+  padding: 0.02em 0.24em 0.06em;
   border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #10B981;
+
+.kubo-mark::before,
+.kubo-mark::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
 }
 
-/* Focus ring for accessibility */
-*:focus-visible {
-  outline: 2px solid #10B981;
+.kubo-mark::before {
+  top: -2px;
+  left: -2px;
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+}
+
+.kubo-mark::after {
+  right: -2px;
+  bottom: -2px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Tactile key press detent */
+.kubo-key {
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.kubo-key:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Text selection */
+::selection {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/* High-visibility focus ring on every background */
+:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.console-zone :focus-visible {
+  outline: 2px solid var(--console-accent);
+  outline-offset: 3px;
+}
+
+/* Respect reduced motion completely */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

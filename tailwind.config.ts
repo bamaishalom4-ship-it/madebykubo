@@ -9,26 +9,37 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        obsidian: {
-          950: "#07080C",
-          900: "#0B0D13",
-          800: "#12151F",
-          700: "#1A1E2C",
+        bg: "var(--bg)",
+        surface: "var(--surface)",
+        recessed: "var(--surface-recessed)",
+        ink: "var(--text)",
+        muted: "var(--text-muted)",
+        line: "var(--line)",
+        "line-strong": "var(--line-strong)",
+        accent: "var(--accent)",
+        "accent-hover": "var(--accent-hover)",
+        "highlight-bg": "var(--highlight-bg)",
+        console: {
+          bg: "var(--console-bg)",
+          surface: "var(--console-surface)",
+          line: "var(--console-line)",
+          text: "var(--console-text)",
+          muted: "var(--console-muted)",
+          accent: "var(--console-accent)",
         },
-        accent: {
-          DEFAULT: "#10B981", // Emerald 500
-          light: "#34D399",   // Emerald 400
-          dark: "#059669",    // Emerald 600
-          glow: "rgba(16, 185, 129, 0.18)",
-        },
+        success: "var(--success)",
+        "success-bg": "var(--success-bg)",
+        danger: "var(--danger)",
+        "danger-bg": "var(--danger-bg)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
-      boxShadow: {
-        "accent-glow": "0 0 35px -5px rgba(16, 185, 129, 0.28)",
-        "card-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 25px -5px rgba(16, 185, 129, 0.14)",
+      borderRadius: {
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
       },
     },
   },
