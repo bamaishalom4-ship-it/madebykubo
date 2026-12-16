@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Chivo, IBM_Plex_Mono } from "next/font/google";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, CONTACT_EMAIL, PHONE_E164, SOCIAL_PROFILES } from "@/lib/site";
 import "./globals.css";
 
 const chivo = Chivo({
@@ -28,12 +28,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "WhatsApp Automation & Notion Systems in Abuja | Made by Kubo",
   description:
-    "Shalom Bamai automates WhatsApp orders and follow-ups, builds Notion systems and runs security checks for small businesses in Abuja and remotely. Free 20-minute check.",
+    "Shalom Bamai automates WhatsApp orders and follow-ups, builds Notion systems, runs small business security checks, and creates engagement games in Abuja and Nigeria.",
   keywords: [
     "WhatsApp automation Abuja",
     "WhatsApp Business automation Nigeria",
-    "Notion setup small business",
+    "Notion setup Nigeria",
     "Cybersecurity check Abuja",
+    "Engagement games for apps and blogs",
     "Shalom Bamai",
     "Made by Kubo",
   ],
@@ -45,8 +46,11 @@ export const metadata: Metadata = {
   ],
   creator: "Shalom Bamai",
   icons: {
-    icon: "/made-by-kubo-logo.jpg",
-    apple: "/made-by-kubo-logo.jpg",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
@@ -55,13 +59,13 @@ export const metadata: Metadata = {
     siteName: "Made by Kubo",
     title: "WhatsApp Automation & Notion Systems in Abuja | Made by Kubo",
     description:
-      "Shalom Bamai automates WhatsApp orders and follow-ups, builds Notion systems and runs security checks for small businesses in Abuja and remotely. Free 20-minute check.",
+      "Shalom Bamai automates WhatsApp orders and follow-ups, builds Notion systems, and runs security checks for small businesses in Abuja and Nigeria.",
     images: [
       {
         url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: "Shalom Bamai, founder of Made by Kubo — WhatsApp automation, Notion systems, and security checks",
+        alt: "Shalom Bamai, founder of Made by Kubo",
       },
     ],
   },
@@ -69,13 +73,59 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "WhatsApp Automation & Notion Systems in Abuja | Made by Kubo",
     description:
-      "WhatsApp order automation, Notion workspaces, and security checks for small businesses in Abuja and remotely.",
+      "WhatsApp order automation, Notion workspaces, security checks, and engagement games from Made by Kubo in Abuja.",
     images: [`${SITE_URL}/opengraph-image`],
   },
   robots: {
     index: true,
     follow: true,
   },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Shalom Bamai",
+  jobTitle: "Founder, Made by Kubo",
+  url: SITE_URL,
+  image: `${SITE_URL}/shalom-bamai.png`,
+  email: `mailto:${CONTACT_EMAIL}`,
+  telephone: PHONE_E164,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Abuja",
+    addressCountry: "NG",
+  },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Federal University of Technology Minna",
+  },
+  sameAs: SOCIAL_PROFILES.map((p) => p.href),
+};
+
+const serviceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: "Made by Kubo",
+  url: SITE_URL,
+  image: `${SITE_URL}/opengraph-image`,
+  email: CONTACT_EMAIL,
+  telephone: PHONE_E164,
+  founder: {
+    "@type": "Person",
+    name: "Shalom Bamai",
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Abuja",
+    addressCountry: "NG",
+  },
+  areaServed: [
+    { "@type": "City", name: "Abuja" },
+    { "@type": "Country", name: "Nigeria" },
+  ],
+  description:
+    "WhatsApp and workflow automation, Notion systems, cybersecurity checks for small businesses in Abuja and Nigeria, plus engagement games for apps and blogs.",
 };
 
 export default function RootLayout({
@@ -85,7 +135,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${chivo.variable} ${ibmPlexMono.variable}`}>
-      <body className="font-sans bg-bg text-ink">{children}</body>
+      <body className="font-sans bg-bg text-ink">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

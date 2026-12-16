@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 export const alt =
-  "Shalom Bamai, founder of Made by Kubo — WhatsApp automation, Notion systems, and security checks";
+  "Shalom Bamai, founder of Made by Kubo, WhatsApp automation and Notion systems in Abuja";
 export const size = {
   width: 1200,
   height: 630,
@@ -108,8 +108,8 @@ export default async function Image() {
               margin: 0,
             }}
           >
-            WhatsApp automation, Notion systems and security checks for small
-            businesses.
+            WhatsApp automation, Notion systems, security checks, and engagement
+            games for apps and blogs.
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export default async function Image() {
               fontSize: "20px",
             }}
           >
-            About 10 hrs saved / wk for a kaftan brand’s WhatsApp orders
+            About 10 hrs/week saved, Kaftan brand
           </div>
           <div
             style={{

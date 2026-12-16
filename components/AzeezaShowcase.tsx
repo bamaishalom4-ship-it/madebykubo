@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
 const DOORS = [
@@ -31,25 +30,20 @@ const DOORS = [
   },
 ];
 
-export function AzeezaShowcase({ onExplore }: { onExplore?: () => void }) {
+export function AzeezaShowcase() {
   const [activeDoor, setActiveDoor] = useState(0);
   const current = DOORS[activeDoor];
 
-  const handleSelect = (idx: number) => {
-    setActiveDoor(idx);
-    onExplore?.();
-  };
-
   return (
-    <article className="rounded-lg bg-bg border border-line p-6 sm:p-8 mt-6">
+    <article className="rounded-lg bg-bg border border-line p-6 sm:p-8">
       <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         <div className="lg:col-span-6 space-y-4">
           <div className="font-mono text-xs font-medium text-muted">
-            Web Design &amp; Frontend Build, Client Portfolio
+            Portfolio Design &amp; Frontend Build, Client Site
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink leading-tight">
-            Azeeza Muhammad Lawal — “my little corner of the internet”
-          </h3>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink leading-tight">
+            Azeeza Muhammad Lawal: “my little corner of the internet”
+          </h2>
           <p className="text-sm sm:text-base text-muted leading-relaxed max-w-[58ch]">
             A personal portfolio designed and built for an Abuja-based HR
             Generalist, Talent Management Analyst, SDG Advocate, and
@@ -63,11 +57,14 @@ export function AzeezaShowcase({ onExplore }: { onExplore?: () => void }) {
               href="https://azeezalawal.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="kubo-key inline-flex items-center gap-2 min-h-[44px] px-4 rounded-sm bg-surface border border-line hover:border-line-strong text-ink font-semibold text-sm"
+              className="kubo-key inline-flex items-center gap-2 min-h-[44px] px-4 rounded-sm bg-accent hover:bg-accent-hover text-white font-semibold text-sm"
             >
-              <span>Visit azeezalawal.vercel.app</span>
-              <ArrowUpRight className="w-4 h-4 text-muted" aria-hidden="true" />
+              <span>Visit live Azeeza site</span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
+            <span className="font-mono text-xs text-muted">
+              azeezalawal.vercel.app
+            </span>
           </div>
         </div>
 
@@ -94,50 +91,36 @@ export function AzeezaShowcase({ onExplore }: { onExplore?: () => void }) {
                   role="tab"
                   type="button"
                   aria-selected={selected}
-                  onClick={() => handleSelect(idx)}
-                  className={`kubo-key relative min-h-[44px] px-2 rounded-sm text-xs sm:text-sm font-semibold ${
-                    selected ? "text-white" : "text-ink hover:bg-recessed"
+                  onClick={() => setActiveDoor(idx)}
+                  className={`kubo-key min-h-[44px] px-2 rounded-sm text-xs sm:text-sm font-semibold ${
+                    selected
+                      ? "bg-console-bg text-white"
+                      : "text-ink hover:bg-recessed"
                   }`}
                 >
-                  {selected && (
-                    <motion.span
-                      layoutId="azeeza-door-indicator"
-                      transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-                      className="absolute inset-0 rounded-sm bg-console-bg"
-                    />
-                  )}
-                  <span className="relative z-10">{door.label}</span>
+                  {door.label}
                 </button>
               );
             })}
           </div>
 
           <div className="rounded-sm bg-surface border border-line p-4 min-h-[132px] flex flex-col justify-between">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={current.key}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-                className="space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-base text-ink">
-                    {current.label}
-                  </span>
-                  <span className="font-mono text-xs text-muted">
-                    azeezalawal.vercel.app{current.route}
-                  </span>
-                </div>
-                <p className="text-sm text-muted leading-relaxed">
-                  {current.summary}
-                </p>
-                <div className="pt-2 border-t border-line font-mono text-xs font-medium text-ink">
-                  {current.highlight}
-                </div>
-              </motion.div>
-            </AnimatePresence>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-base text-ink">
+                  {current.label}
+                </span>
+                <span className="font-mono text-xs text-muted">
+                  azeezalawal.vercel.app{current.route}
+                </span>
+              </div>
+              <p className="text-sm text-muted leading-relaxed">
+                {current.summary}
+              </p>
+              <div className="pt-2 border-t border-line font-mono text-xs font-medium text-ink">
+                {current.highlight}
+              </div>
+            </div>
           </div>
         </div>
       </div>

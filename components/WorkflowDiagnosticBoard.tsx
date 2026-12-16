@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Check, RotateCcw, ArrowUpRight } from "lucide-react";
+import React, { useState } from "react";
+import Link from "next/link";
+import { Check, RotateCcw, ArrowUpRight, ArrowRight } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/site";
 
 export interface LeakItem {
   id: string;
@@ -11,82 +12,84 @@ export interface LeakItem {
   fix: string;
 }
 
-export const WORKFLOW_LEAKS: LeakItem[] = [
+export const WHATSAPP_BOTTLENECKS: LeakItem[] = [
   {
-    id: "whatsapp-replies",
-    label: "Manual WhatsApp replies",
-    pain: "Typing the same price lists, order confirmations, and follow-ups by hand all day.",
-    fix: "Automated WhatsApp Business replies and follow-ups sent the moment a customer writes.",
+    id: "manual-replies",
+    label: "Repetitive WhatsApp replies",
+    pain: "Staff typing the same price lists, sizing questions, and delivery answers all day.",
+    fix: "WhatsApp Business auto-replies answer routine questions the moment a buyer writes.",
   },
   {
-    id: "spreadsheets",
-    label: "Scattered spreadsheets",
-    pain: "Orders, client details, and staff tasks split across multiple chats and tabs.",
-    fix: "One custom Notion workspace for orders, clients, or tasks as a single source of truth.",
+    id: "lost-photos",
+    label: "Buried order reference photos",
+    pain: "Customer sample pictures and measurements lost in long chat histories.",
+    fix: "One guided WhatsApp order flow saves every photo and note straight to a sheet or Notion.",
   },
   {
-    id: "client-data",
-    label: "Unsecured client data",
-    pain: "Shared passwords, unmanaged devices, and open links exposing customer records.",
-    fix: "A security check of logins, devices, and shared files with one-page findings in 48 hours.",
+    id: "order-updates",
+    label: "Constant status enquiries",
+    pain: "Buyers calling or messaging repeatedly because they do not know their order stage.",
+    fix: "Automated WhatsApp progress updates notify customers as their order moves forward.",
   },
   {
-    id: "order-photos",
-    label: "Lost reference photos",
-    pain: "Customer photos and briefs buried in chats while buyers keep asking for order updates.",
-    fix: "One WhatsApp flow that captures orders, logs reference photos, and sends progress updates.",
+    id: "missed-followups",
+    label: "Forgotten lead follow-ups",
+    pain: "Interested buyers ask for a price, go quiet, and nobody remembers to check back.",
+    fix: "Scheduled WhatsApp follow-ups check back politely so warm leads do not slip away.",
   },
   {
-    id: "handoffs",
-    label: "Manual tool handoffs",
-    pain: "Staff copying details from messages into sheets, then chasing someone else by phone.",
-    fix: "WhatsApp Business connected directly to your spreadsheet or Notion workspace.",
+    id: "copy-paste",
+    label: "Copy-pasting into spreadsheets",
+    pain: "Manually moving WhatsApp orders into notebooks, sheets, or staff group chats.",
+    fix: "WhatsApp Business connected directly to Google Sheets or a custom Notion workspace.",
   },
   {
-    id: "idea-noise",
-    label: "Unfiltered project ideas",
-    pain: "Time spent building offers or products before testing whether people want them.",
-    fix: "A Notion validation workspace or waitlist launch to test demand before a full build.",
+    id: "open-data",
+    label: "Unprotected customer contacts",
+    pain: "Customer phone numbers, addresses, and payment receipts sitting in shared open files.",
+    fix: "Locked-down permissions and a small business security check with findings in 48 hours.",
   },
 ];
 
-interface Props {
-  clearedIds: string[];
-  onToggleLeak: (id: string) => void;
-  onReset: () => void;
-  whatsappHref: string;
-}
+export function WorkflowDiagnosticBoard() {
+  const [clearedIds, setClearedIds] = useState<string[]>([]);
 
-export function WorkflowDiagnosticBoard({
-  clearedIds,
-  onToggleLeak,
-  onReset,
-  whatsappHref,
-}: Props) {
+  const handleToggle = (id: string) => {
+    setClearedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const flaggedLabels = WHATSAPP_BOTTLENECKS.filter((item) =>
+    clearedIds.includes(item.id)
+  ).map((item) => item.label);
+
+  const whatsappHref = buildWhatsAppUrl(flaggedLabels);
   const progressPct = Math.round(
-    (clearedIds.length / WORKFLOW_LEAKS.length) * 100
+    (clearedIds.length / WHATSAPP_BOTTLENECKS.length) * 100
   );
 
   return (
     <div
+      id="bottlenecks"
       className="bg-workbench-dots rounded-lg border border-line p-4 sm:p-6"
-      aria-label="Interactive workflow bottleneck checker"
+      aria-label="WhatsApp order bottleneck calculator"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-base font-bold text-ink leading-snug">
-            Bottleneck checker: tap what slows your team down
+          <h2 className="text-xl sm:text-2xl font-bold text-ink leading-snug">
+            Tap the WhatsApp bottlenecks slowing your orders down
           </h2>
-          <p className="text-sm text-muted mt-0.5">
-            Each tap shows the Made by Kubo fix and adds it to your WhatsApp
-            booking note.
+          <p className="text-sm text-muted mt-1">
+            Tap each bottleneck your team deals with to see the WhatsApp
+            automation fix and prefill your check note.
           </p>
         </div>
 
         {clearedIds.length > 0 && (
           <button
             type="button"
-            onClick={onReset}
+            onClick={() => setClearedIds([])}
             className="kubo-key inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-sm bg-surface border border-line text-sm font-medium text-ink hover:border-line-strong"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -95,14 +98,13 @@ export function WorkflowDiagnosticBoard({
         )}
       </div>
 
-      {/* Live readout bar */}
       <div className="rounded-md bg-surface border border-line p-3.5 mb-4">
         <div className="flex items-baseline justify-between gap-4">
           <span className="text-sm font-medium text-muted">
-            Bottlenecks flagged for your check
+            WhatsApp bottlenecks flagged
           </span>
           <div className="font-mono text-base sm:text-lg font-semibold text-ink tabular-nums">
-            {clearedIds.length} of {WORKFLOW_LEAKS.length}
+            {clearedIds.length} of {WHATSAPP_BOTTLENECKS.length}
           </div>
         </div>
         <div
@@ -111,28 +113,27 @@ export function WorkflowDiagnosticBoard({
           aria-valuenow={progressPct}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Workflow bottlenecks flagged"
+          aria-label="WhatsApp bottlenecks flagged"
         >
-          <motion.div
-            className="h-full bg-accent origin-left"
-            initial={false}
-            animate={{ scaleX: clearedIds.length / WORKFLOW_LEAKS.length }}
-            transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+          <div
+            className="h-full bg-accent transition-transform duration-200 origin-left"
+            style={{
+              transform: `scaleX(${clearedIds.length / WHATSAPP_BOTTLENECKS.length})`,
+            }}
           />
         </div>
       </div>
 
-      {/* Tactile tile board */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {WORKFLOW_LEAKS.map((item) => {
+        {WHATSAPP_BOTTLENECKS.map((item) => {
           const isFixed = clearedIds.includes(item.id);
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => onToggleLeak(item.id)}
+              onClick={() => handleToggle(item.id)}
               aria-pressed={isFixed}
-              className={`kubo-key text-left min-h-[112px] p-3.5 rounded-md border flex flex-col justify-between ${
+              className={`kubo-key text-left min-h-[116px] p-3.5 rounded-md border flex flex-col justify-between ${
                 isFixed
                   ? "bg-success-bg border-success text-ink"
                   : "bg-surface border-line hover:border-line-strong text-ink"
@@ -160,43 +161,44 @@ export function WorkflowDiagnosticBoard({
                 </span>
               </div>
 
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p
-                  key={isFixed ? "fix" : "pain"}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-                  className={`text-xs leading-relaxed mt-2 ${
-                    isFixed ? "text-success font-medium" : "text-muted"
-                  }`}
-                >
-                  {isFixed ? item.fix : item.pain}
-                </motion.p>
-              </AnimatePresence>
+              <p
+                className={`text-xs leading-relaxed mt-2 ${
+                  isFixed ? "text-success font-medium" : "text-muted"
+                }`}
+              >
+                {isFixed ? item.fix : item.pain}
+              </p>
             </button>
           );
         })}
       </div>
 
-      {/* Unlockable direct WhatsApp action once bottlenecks are flagged */}
       <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-line">
         <p className="text-xs text-muted">
           {clearedIds.length === 0
-            ? "Tap any tile above to preview the fix and prepare your check note."
-            : "Your selected bottlenecks are ready to send on WhatsApp or email."}
+            ? "Tap any card above to preview how WhatsApp automation removes it."
+            : "Your selected bottlenecks are ready to send on WhatsApp or review in a free check."}
         </p>
-        {clearedIds.length >= 1 && (
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="kubo-key inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sm bg-accent hover:bg-accent-hover text-white text-sm font-semibold shrink-0"
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {clearedIds.length >= 1 && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kubo-key inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sm bg-accent hover:bg-accent-hover text-white text-sm font-semibold"
+            >
+              <span>Send list on WhatsApp</span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          )}
+          <Link
+            href="/contact"
+            className="kubo-key inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sm bg-surface hover:bg-recessed border border-line text-ink text-sm font-semibold"
           >
-            <span>Send this list on WhatsApp</span>
-            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-          </a>
-        )}
+            <span>Book free check</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </div>
   );

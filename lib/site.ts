@@ -1,29 +1,41 @@
 export const SITE_URL = "https://www.madebykubo.com";
 
-export const BOOKING_URL = "https://cal.com/kubo-bcumdk";
+// TODO: switch to hello@madebykubo.com once mailboxes exist
+export const CONTACT_EMAIL = "madebykubo@gmail.com";
+
+// Replace with your live booking link (for example https://cal.com/...) when ready.
+// Until this placeholder is replaced with an https:// URL, the booking button on /contact stays hidden.
+export const BOOKING_URL = "[BOOKING URL TBD]";
 
 export const WHATSAPP_URL =
   "https://wa.me/2348133710146?text=Hi%20Shalom%2C%20I%20visited%20Made%20by%20Kubo%20and%20would%20like%20to%20book%20a%20Free%2020-Minute%20Workflow%20%26%20Security%20Check.%20My%20business%3A%20%20%7C%20Biggest%20repetitive%20task%3A%20";
-
-export const CONTACT_EMAIL = "madebykubo@gmail.com";
 
 export const WHATSAPP_DISPLAY = "0813 371 0146";
 export const PHONE_E164 = "+2348133710146";
 export const CV_PATH = "/Bamai-Shalom-Yakubu-CV.pdf";
 
-export function getBookingUrl(): string {
+// Fill in your package prices in one place here when confirmed.
+export const PACKAGE_PRICES = {
+  security: "[PRICE TBD]",
+  notion: "[PRICE TBD]",
+  whatsapp: "[PRICE TBD]",
+} as const;
+
+// Content placeholders to fill before production launch.
+export const CONTENT_PLACEHOLDERS = {
+  kaftanQuoteAttribution: "[NAME, BUSINESS TBD]",
+  credentialsList: "[LIST TBD]",
+  bookingUrl: BOOKING_URL,
+} as const;
+
+export function isBookingConfigured(): boolean {
   const trimmed = BOOKING_URL.trim();
-  const isPlaceholder =
-    !trimmed ||
-    trimmed.includes("PLACEHOLDER") ||
-    trimmed.includes("YOUR_") ||
-    trimmed.includes("example.com") ||
-    !trimmed.startsWith("http");
-
-  return isPlaceholder ? WHATSAPP_URL : trimmed;
+  return (
+    trimmed.startsWith("https://") &&
+    !trimmed.includes("TBD") &&
+    !trimmed.includes("[")
+  );
 }
-
-export const PRIMARY_BOOKING_URL = getBookingUrl();
 
 export function buildWhatsAppUrl(flaggedLabels?: string[]): string {
   if (!flaggedLabels || flaggedLabels.length === 0) {
@@ -49,6 +61,14 @@ export function buildEmailUrl(flaggedLabels?: string[]): string {
   )}&body=${encodeURIComponent(body)}`;
 }
 
+export const NAV_LINKS = [
+  { href: "/services", label: "Services" },
+  { href: "/work", label: "Work" },
+  { href: "/games", label: "Games" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+] as const;
+
 export const SOCIAL_PROFILES = [
   {
     name: "LinkedIn",
@@ -68,117 +88,102 @@ export const SOCIAL_PROFILES = [
   },
 ] as const;
 
-export const ARCADE_GAMES = [
-  {
-    name: "TileCraft",
-    href: "https://tilecraft.madebykubo.com",
-    domain: "tilecraft.madebykubo.com",
-    summary: "Sliding tile puzzle with custom photo cropper and offline PWA mode.",
-  },
-  {
-    name: "BrainSweep",
-    href: "https://brainsweep.madebykubo.com",
-    domain: "brainsweep.madebykubo.com",
-    summary: "Number extraction puzzle and embeddable engagement widget.",
-  },
-  {
-    name: "Stack Four",
-    href: "https://stackfour.madebykubo.com",
-    domain: "stackfour.madebykubo.com",
-    summary: "Tabletop Connect Four with AI opponents, daily puzzles, and online rooms.",
-  },
-] as const;
-
 export interface ServicePackage {
-  id: "whatsapp" | "notion" | "security";
+  id: "security" | "notion" | "whatsapp";
   name: string;
-  startingPrice: string;
+  priceLabel: string;
   summary: string;
-  badge?: string;
-  servicePath: string;
-  serviceLinkLabel: string;
-  role: "Lead service" | "Add-on";
+  included: readonly [string, string, string];
+  role: "Primary offer" | "Add-on";
+  anchorId: string;
 }
 
 export const PACKAGES: ServicePackage[] = [
   {
-    id: "whatsapp",
-    name: "WhatsApp Automation",
-    startingPrice: "Starting at $200",
+    id: "security",
+    name: "Security Check",
+    priceLabel: `From $${PACKAGE_PRICES.security}`,
     summary:
-      "Order capture, auto-replies and follow-ups on WhatsApp Business, connected to a sheet or Notion.",
-    badge: "Most popular",
-    servicePath: "/whatsapp-automation-nigeria",
-    serviceLinkLabel: "WhatsApp automation details",
-    role: "Lead service",
+      "Practical review of logins, devices, shared files, and customer-data handling for small teams.",
+    included: [
+      "Audit of business logins, accounts, and two-factor settings",
+      "Check of shared files, spreadsheets, and open client links",
+      "Plain-language one-page findings sheet within 48 hours",
+    ],
+    role: "Add-on",
+    anchorId: "cybersecurity",
   },
   {
     id: "notion",
     name: "Notion Setup",
-    startingPrice: "Starting at $100",
+    priceLabel: `From $${PACKAGE_PRICES.notion}`,
     summary:
-      "A custom Notion workspace for orders, clients or tasks, plus a short walkthrough video.",
-    servicePath: "/notion-setup",
-    serviceLinkLabel: "Notion setup details",
+      "Custom Notion workspace organized around your orders, clients, projects, or hiring pipeline.",
+    included: [
+      "Custom Notion databases built for your daily workflow",
+      "Clean role permissions so sensitive client data stays private",
+      "Short walkthrough video so your team can use it right away",
+    ],
     role: "Add-on",
+    anchorId: "notion",
   },
   {
-    id: "security",
-    name: "Security Check",
-    startingPrice: "Starting at $50",
+    id: "whatsapp",
+    name: "WhatsApp Automation",
+    priceLabel: `From $${PACKAGE_PRICES.whatsapp}`,
     summary:
-      "Review of logins, devices, shared files and customer-data handling. One-page findings within 48 hours.",
-    servicePath: "/cybersecurity-check-abuja",
-    serviceLinkLabel: "Security check details",
-    role: "Add-on",
+      "Order capture, auto-replies, and customer follow-ups on WhatsApp Business connected to a sheet or Notion.",
+    included: [
+      "Structured WhatsApp order intake and reference photo logging",
+      "Automated status updates, replies, and customer follow-ups",
+      "Connected to Google Sheets or Notion with clean data access",
+    ],
+    role: "Primary offer",
+    anchorId: "whatsapp",
   },
 ];
 
-export const CASE_STUDIES = [
+export const SERVICES_LIST = [
   {
-    id: "kaftan-brand",
-    category: "WhatsApp Automation",
-    clientType: "Kaftan fashion brand",
-    problem:
-      "Customer data was scattered, reference pictures were unorganized, and customers never knew what stage the tailor was at with their order.",
-    whatIBuilt:
-      "An automated WhatsApp system that serves the customer from enquiry to order, reference pictures, progress updates, delivery, and complaints, all in one chat.",
-    primaryResult: "About 10 hours saved per week",
-    secondaryResult: "Customers always know their order status",
-    note: "Approximate",
+    id: "whatsapp",
+    name: "WhatsApp Automation",
+    heading: "WhatsApp order and follow-up automation",
+    whatItIs:
+      "Automate customer enquiries, order capture, reference photo collection, and progress updates on WhatsApp Business.",
+    outcome:
+      "Customers get clear answers and stage updates without staff typing the same replies all day.",
+    proof: "About 10 hrs/week (Kaftan brand)",
   },
   {
-    id: "idea-incubator",
-    category: "Notion System",
-    clientType: "Solo builders",
-    problem:
-      "Too many ideas, and no quick way to filter them, so time goes into things that do not matter.",
-    whatIBuilt:
-      "“The Idea Incubator & Validation Lab”, a Notion system that scores and filters ideas fast so only the ones that matter get built.",
-    primaryResult: "Ideas validated in minutes, not weeks",
-    secondaryResult: "One structured Notion workspace for scoring and filtering",
-    note: "Approximate",
+    id: "notion",
+    name: "Notion Systems",
+    heading: "Custom Notion workspaces for small teams",
+    whatItIs:
+      "Build one structured Notion workspace for client records, orders, projects, and hiring.",
+    outcome:
+      "Your whole team works from one source of truth instead of hunting through scattered spreadsheets and chats.",
+    proof: "One organized workspace with a short team walkthrough",
   },
   {
-    id: "carpilot",
-    category: "Waitlist & Email Follow-up",
-    clientType: "Startup (Carpilot)",
-    problem:
-      "The founders needed to test whether people wanted the product before spending time and money building it.",
-    whatIBuilt:
-      "A launch site that captured interest through a waitlist, plus an automated email system that follows up with everyone who signed up.",
-    primaryResult: "44 sign-ups",
-    secondaryResult: "Every sign-up followed up automatically before full build",
-    note: "Verified launch count",
+    id: "workflow",
+    name: "Workflow Automation",
+    heading: "Connected tools without manual handoffs",
+    whatItIs:
+      "Connect WhatsApp, email waitlists, forms, spreadsheets, and Notion so work moves cleanly between tools.",
+    outcome:
+      "Every enquiry, sign-up, and update flows automatically so nothing falls through the cracks.",
+    proof: "44 sign-ups, 100% followed up automatically (Carpilot)",
   },
-] as const;
-
-export const CREDENTIALS = [
-  "B.Tech Cyber Security, Federal University of Technology Minna (2021), Second Class Upper",
-  "IT Security Intern, Savana Smart Homes (2022)",
-  "Junior Cybersecurity Analyst, TechTribe NG (2019)",
-  "UX Tester, Testbirds & Userfeel (2019–2021)",
-  "Cybrary certificates: Network Security; Penetration Testing and Ethical Hacking (2019)",
+  {
+    id: "cybersecurity",
+    name: "Cybersecurity Check",
+    heading: "Cybersecurity check for small businesses in Abuja",
+    whatItIs:
+      "Hands-on review of your website, business logins, shared folders, devices, and customer-data handling.",
+    outcome:
+      "Spot exposed links and shared-password risks early, and fix them with a plain-language priority sheet.",
+    proof: "One-page findings delivered within 48 hours",
+  },
 ] as const;
 
 export const PROCESS_STEPS = [
@@ -188,7 +193,7 @@ export const PROCESS_STEPS = [
     title: "Free 20-min check",
     detail:
       "We walk through one workflow in your business, spot 3 daily time-wasters, and flag 1 immediate security risk.",
-    deliverable: "Live screen review with plain language and zero obligation.",
+    deliverable: "Live screen review in plain language with zero obligation.",
   },
   {
     step: 2,
@@ -196,7 +201,7 @@ export const PROCESS_STEPS = [
     title: "One-page findings in 48 hours",
     detail:
       "You receive a plain-language one-page report showing what to fix first, what to automate, and where customer data is exposed.",
-    deliverable: "A single-page action sheet you can hand straight to your team.",
+    deliverable: "A single-page action sheet you can share straight with your team.",
   },
   {
     step: 3,
@@ -204,7 +209,7 @@ export const PROCESS_STEPS = [
     title: "Build and automate",
     detail:
       "I set up your WhatsApp automation, custom Notion workspace, or security fixes and lock down access without disrupting daily operations.",
-    deliverable: "Working system plus a short walkthrough video for your team.",
+    deliverable: "Working system plus a short walkthrough video for your staff.",
   },
   {
     step: 4,
@@ -216,17 +221,95 @@ export const PROCESS_STEPS = [
   },
 ] as const;
 
-export const SERVICE_PAGE_LINKS = [
+export const CASE_STUDIES = {
+  kaftan: {
+    id: "kaftan-brand",
+    category: "WhatsApp Automation",
+    clientType: "Kaftan fashion brand",
+    problem:
+      "Customer data was scattered, reference pictures were unorganized, and customers never knew what stage the tailor was at with their order.",
+    whatIBuilt:
+      "An automated WhatsApp system that serves the customer from enquiry to order, reference pictures, progress updates, delivery, and complaints, all in one chat.",
+    primaryResult: "About 10 hours saved per week",
+    secondaryResult: "Customers always know their order status",
+    note: "Approximate metric",
+  },
+  carpilot: {
+    id: "carpilot",
+    category: "Idea Validation & Email Follow-up",
+    clientType: "Startup (Carpilot)",
+    problem:
+      "The founders needed to test whether people wanted the product before spending time and money building it.",
+    whatIBuilt:
+      "A launch site that captured interest through a waitlist, plus an automated email system that follows up with everyone who signed up.",
+    primaryResult: "44 sign-ups, 100% followed up automatically",
+    secondaryResult: "Idea tested before full build",
+    note: "Verified launch count",
+  },
+  ideaIncubator: {
+    id: "idea-incubator",
+    category: "Notion System",
+    clientType: "Solo builders",
+    problem:
+      "Too many ideas, and no quick way to filter them, so time goes into things that do not matter.",
+    whatIBuilt:
+      "“The Idea Incubator & Validation Lab”, a Notion system that scores and filters ideas fast so only the ones that matter get built.",
+    primaryResult: "Ideas validated in minutes, not weeks",
+    secondaryResult: "One structured Notion system for scoring and filtering ideas",
+    note: "Approximate metric",
+  },
+} as const;
+
+export const GAMES_CATALOG = [
   {
-    name: "WhatsApp Automation (Nigeria)",
-    href: "/whatsapp-automation-nigeria",
+    id: "brainsweep" as const,
+    name: "BrainSweep",
+    tag: "Embeddable widget",
+    audience: "For blogs, newsletters and apps",
+    href: "https://brainsweep.madebykubo.com",
+    domain: "brainsweep.madebykubo.com",
+    points: [
+      "60-second daily habit",
+      "Embeds with a snippet",
+      "Works offline",
+      "Best score brings people back",
+    ],
+    offerLine: "Monthly widget license",
   },
   {
-    name: "Notion Setup",
-    href: "/notion-setup",
+    id: "tilecraft" as const,
+    name: "TileCraft",
+    tag: "Sponsors and ads",
+    audience: "For brands and creators",
+    href: "https://tilecraft.madebykubo.com",
+    domain: "tilecraft.madebykubo.com",
+    points: [
+      "Sponsor placements inside the puzzle flow",
+      "Custom photo puzzles",
+      "Online duels and community marketplace",
+      "Offline PWA",
+    ],
+    offerLine: "Sponsor packages",
   },
   {
-    name: "Cybersecurity Check (Abuja)",
-    href: "/cybersecurity-check-abuja",
+    id: "stackfour" as const,
+    name: "Stack Four",
+    tag: "Casual and multiplayer",
+    audience: "For communities and events",
+    href: "https://stackfour.madebykubo.com",
+    domain: "stackfour.madebykubo.com",
+    points: [
+      "4 AI levels and Daily Puzzles",
+      "Online room codes",
+      "Pass and play",
+      "Familiar rules, no learning curve",
+    ],
+    offerLine: "White-label version",
   },
+] as const;
+
+export const HOME_PROOF_STRIP = [
+  "About 10 hrs/week saved, Kaftan brand",
+  "44 sign-ups, 100% followed up automatically, Carpilot",
+  "B.Tech Cybersecurity, FUT Minna",
 ] as const;
