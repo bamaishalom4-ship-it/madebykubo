@@ -1,11 +1,8 @@
 export const SITE_URL = "https://www.madebykubo.com";
 
-// TODO: switch to hello@madebykubo.com once mailboxes exist
-export const CONTACT_EMAIL = "madebykubo@gmail.com";
+export const CONTACT_EMAIL = "hello@madebykubo.com";
 
-// Replace with your live booking link (for example https://cal.com/...) when ready.
-// Until this placeholder is replaced with an https:// URL, the booking button on /contact stays hidden.
-export const BOOKING_URL = "[BOOKING URL TBD]";
+export const BOOKING_URL = "https://cal.com/kubo-bcumdk";
 
 export const WHATSAPP_URL =
   "https://wa.me/2348133710146?text=Hi%20Shalom%2C%20I%20visited%20Made%20by%20Kubo%20and%20would%20like%20to%20book%20a%20Free%2020-Minute%20Workflow%20%26%20Security%20Check.%20My%20business%3A%20%20%7C%20Biggest%20repetitive%20task%3A%20";
