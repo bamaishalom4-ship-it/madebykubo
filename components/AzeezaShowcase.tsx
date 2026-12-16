@@ -10,15 +10,15 @@ const DOORS = [
     label: "People & HR",
     route: "/engineer",
     summary:
-      "Full-lifecycle talent management, HRIS analytics (Freshdesk, Zoho People, SeamlessHR), and equity operations for 500+ field staff across 19 Nigerian states.",
-    highlight: "20% lift in employee satisfaction via streamlined HRIS workflows",
+      "Full-lifecycle talent management, HRIS analytics (Freshdesk, Zoho People, SeamlessHR), and field-staff operations across Nigeria.",
+    highlight: "Structured HR operations room for hiring and talent leads",
   },
   {
     key: "hire",
     label: "Hire me",
     route: "/hire",
     summary:
-      "Structured career impact timeline paired with an interactive Master CV drawer so recruiters can scan roles, metrics, and contact details without friction.",
+      "Career timeline paired with an interactive Master CV drawer so recruiters can review experience and reach out without friction.",
     highlight: "Interactive Master CV drawer and direct hiring brief",
   },
   {
@@ -26,16 +26,12 @@ const DOORS = [
     label: "Impact & Media",
     route: "/creative",
     summary:
-      "Global donor SDG partnerships (Gates & Bayer Foundations), communications strategy, and award-winning investigative journalism in Abuja.",
-    highlight: "Three distinct editorial rooms inside one coherent personal site",
+      "Global donor SDG partnerships, communications strategy, and award-winning investigative journalism based in Abuja.",
+    highlight: "Three distinct editorial rooms inside one personal site",
   },
 ];
 
-export function AzeezaShowcase({
-  onExplore,
-}: {
-  onExplore?: () => void;
-}) {
+export function AzeezaShowcase({ onExplore }: { onExplore?: () => void }) {
   const [activeDoor, setActiveDoor] = useState(0);
   const current = DOORS[activeDoor];
 
@@ -45,45 +41,40 @@ export function AzeezaShowcase({
   };
 
   return (
-    <article className="rounded-lg bg-surface border border-line p-6 sm:p-8 lg:p-10 mb-10">
+    <article className="rounded-lg bg-bg border border-line p-6 sm:p-8 mt-6">
       <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left editorial story */}
         <div className="lg:col-span-6 space-y-4">
           <div className="font-mono text-xs font-medium text-muted">
-            Portfolio Design &amp; Frontend Build, Client Site
+            Web Design &amp; Frontend Build, Client Portfolio
           </div>
-          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-tight">
+          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink leading-tight">
             Azeeza Muhammad Lawal — “my little corner of the internet”
           </h3>
-          <p className="text-base text-muted leading-relaxed max-w-[58ch]">
+          <p className="text-sm sm:text-base text-muted leading-relaxed max-w-[58ch]">
             A personal portfolio designed and built for an Abuja-based HR
             Generalist, Talent Management Analyst, SDG Advocate, and
-            Award-Winning Multimedia Journalist. Instead of cramming three
-            careers onto one long scroll, visitors choose one of three doors
-            that match why they came.
+            Award-Winning Multimedia Journalist. Visitors pick one of three
+            doors matching why they came instead of digging through one crowded
+            scroll.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-3">
+          <div className="pt-1 flex flex-wrap items-center gap-3">
             <a
               href="https://azeezalawal.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="kubo-key inline-flex items-center gap-2 min-h-[44px] px-5 rounded-sm bg-accent hover:bg-accent-hover text-white font-semibold text-sm"
+              className="kubo-key inline-flex items-center gap-2 min-h-[44px] px-4 rounded-sm bg-surface border border-line hover:border-line-strong text-ink font-semibold text-sm"
             >
               <span>Visit azeezalawal.vercel.app</span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4 text-muted" aria-hidden="true" />
             </a>
-            <span className="font-mono text-xs text-muted">
-              Custom multi-room UX, interactive Master CV
-            </span>
           </div>
         </div>
 
-        {/* Right interactive 3-Door architectural preview */}
         <div className="lg:col-span-6 rounded-md bg-recessed border border-line p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="font-mono text-xs text-muted">
-              Interactive architecture preview
+              Three-door architecture preview
             </span>
             <span className="font-mono text-xs text-ink tabular-nums">
               Door {activeDoor + 1} of 3
@@ -121,7 +112,7 @@ export function AzeezaShowcase({
             })}
           </div>
 
-          <div className="rounded-sm bg-surface border border-line p-4 min-h-[144px] flex flex-col justify-between">
+          <div className="rounded-sm bg-surface border border-line p-4 min-h-[132px] flex flex-col justify-between">
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.key}
@@ -129,7 +120,7 @@ export function AzeezaShowcase({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-                className="space-y-2.5"
+                className="space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-base text-ink">

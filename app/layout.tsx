@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Chivo, IBM_Plex_Mono } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const chivo = Chivo({
@@ -24,20 +25,17 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://madebykubo.vercel.app"),
-  title: "Shalom Bamai — Made by Kubo | Operations Systems, Security & Games",
+  metadataBase: new URL(SITE_URL),
+  title: "WhatsApp Automation & Notion Systems in Abuja | Made by Kubo",
   description:
-    "Shalom Bamai (Made by Kubo, Abuja). AI and Notion workflow automation, client data security, web design, and browser games including BrainSweep, TileCraft, and Stack Four.",
+    "Shalom Bamai automates WhatsApp orders and follow-ups, builds Notion systems and runs security checks for small businesses in Abuja and remotely. Free 20-minute check.",
   keywords: [
+    "WhatsApp automation Abuja",
+    "WhatsApp Business automation Nigeria",
+    "Notion setup small business",
+    "Cybersecurity check Abuja",
     "Shalom Bamai",
     "Made by Kubo",
-    "Workflow Automation Abuja",
-    "Custom Notion Systems Nigeria",
-    "Cybersecurity Consultation Abuja",
-    "BrainSweep",
-    "TileCraft",
-    "Stack Four",
-    "Azeeza Lawal Portfolio",
   ],
   authors: [
     {
@@ -53,26 +51,26 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_NG",
-    url: "https://madebykubo.vercel.app",
+    url: SITE_URL,
     siteName: "Made by Kubo",
-    title: "Shalom Bamai — Made by Kubo",
+    title: "WhatsApp Automation & Notion Systems in Abuja | Made by Kubo",
     description:
-      "I help businesses streamline their operations with AI, custom Notion systems, and client data security — plus shipped browser games and web portfolios.",
+      "Shalom Bamai automates WhatsApp orders and follow-ups, builds Notion systems and runs security checks for small businesses in Abuja and remotely. Free 20-minute check.",
     images: [
       {
-        url: "/opengraph-image",
+        url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: "Shalom Bamai — Made by Kubo, Abuja, Nigeria",
+        alt: "Shalom Bamai, founder of Made by Kubo — WhatsApp automation, Notion systems, and security checks",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shalom Bamai — Made by Kubo",
+    title: "WhatsApp Automation & Notion Systems in Abuja | Made by Kubo",
     description:
-      "Workflow automation, Notion systems, cybersecurity checks, and shipped games from Abuja, Nigeria.",
-    images: ["/opengraph-image"],
+      "WhatsApp order automation, Notion workspaces, and security checks for small businesses in Abuja and remotely.",
+    images: [`${SITE_URL}/opengraph-image`],
   },
   robots: {
     index: true,
@@ -87,9 +85,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${chivo.variable} ${ibmPlexMono.variable}`}>
-      <body className="font-sans bg-bg text-ink">
-        {children}
-      </body>
+      <body className="font-sans bg-bg text-ink">{children}</body>
     </html>
   );
 }

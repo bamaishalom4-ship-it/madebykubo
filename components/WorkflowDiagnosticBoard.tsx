@@ -9,51 +9,44 @@ export interface LeakItem {
   label: string;
   pain: string;
   fix: string;
-  hours: number;
 }
 
 export const WORKFLOW_LEAKS: LeakItem[] = [
   {
     id: "whatsapp-replies",
-    label: "Manual follow-ups",
-    pain: "Typing the same WhatsApp replies and reminders by hand all day.",
-    fix: "AI replies and scheduled follow-ups send automatically the moment a client writes.",
-    hours: 4,
+    label: "Manual WhatsApp replies",
+    pain: "Typing the same price lists, order confirmations, and follow-ups by hand all day.",
+    fix: "Automated WhatsApp Business replies and follow-ups sent the moment a customer writes.",
   },
   {
     id: "spreadsheets",
     label: "Scattered spreadsheets",
-    pain: "Client orders, tasks, and hiring spread across five tabs and chat threads.",
-    fix: "One custom Notion workspace set up in 2 days as your single source of truth.",
-    hours: 3,
+    pain: "Orders, client details, and staff tasks split across multiple chats and tabs.",
+    fix: "One custom Notion workspace for orders, clients, or tasks as a single source of truth.",
   },
   {
     id: "client-data",
     label: "Unsecured client data",
-    pain: "Shared passwords and open links exposing customer phone numbers and invoices.",
-    fix: "Locked team permissions and a 48-hour security check closing every open gap.",
-    hours: 2,
+    pain: "Shared passwords, unmanaged devices, and open links exposing customer records.",
+    fix: "A security check of logins, devices, and shared files with one-page findings in 48 hours.",
   },
   {
     id: "order-photos",
-    label: "Lost reference files",
-    pain: "Customer photos and briefs buried in chats while clients keep asking for updates.",
-    fix: "One WhatsApp flow that saves photos, logs orders, and sends stage updates.",
-    hours: 3,
+    label: "Lost reference photos",
+    pain: "Customer photos and briefs buried in chats while buyers keep asking for order updates.",
+    fix: "One WhatsApp flow that captures orders, logs reference photos, and sends progress updates.",
   },
   {
     id: "handoffs",
     label: "Manual tool handoffs",
-    pain: "Staff copying details from forms into sheets, then emailing someone else.",
-    fix: "Connected workflows that cut 40% of manual steps with zero dropped balls.",
-    hours: 2,
+    pain: "Staff copying details from messages into sheets, then chasing someone else by phone.",
+    fix: "WhatsApp Business connected directly to your spreadsheet or Notion workspace.",
   },
   {
     id: "idea-noise",
     label: "Unfiltered project ideas",
-    pain: "Time spent building things nobody tested before spending money.",
-    fix: "A scoring sheet or waitlist launch that validates demand before full build.",
-    hours: 2,
+    pain: "Time spent building offers or products before testing whether people want them.",
+    fix: "A Notion validation workspace or waitlist launch to test demand before a full build.",
   },
 ];
 
@@ -70,10 +63,6 @@ export function WorkflowDiagnosticBoard({
   onReset,
   whatsappHref,
 }: Props) {
-  const hoursSaved = WORKFLOW_LEAKS.reduce(
-    (sum, item) => (clearedIds.includes(item.id) ? sum + item.hours : sum),
-    0
-  );
   const progressPct = Math.round(
     (clearedIds.length / WORKFLOW_LEAKS.length) * 100
   );
@@ -81,15 +70,16 @@ export function WorkflowDiagnosticBoard({
   return (
     <div
       className="bg-workbench-dots rounded-lg border border-line p-4 sm:p-6"
-      aria-label="Interactive workflow leak diagnostic"
+      aria-label="Interactive workflow bottleneck checker"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 className="text-base font-bold text-ink leading-snug">
-            Tap the bottlenecks happening in your business
+            Bottleneck checker: tap what slows your team down
           </h2>
           <p className="text-sm text-muted mt-0.5">
-            Each tap reveals the Kubo fix and adds up weekly hours reclaimed.
+            Each tap shows the Made by Kubo fix and adds it to your WhatsApp
+            booking note.
           </p>
         </div>
 
@@ -109,10 +99,10 @@ export function WorkflowDiagnosticBoard({
       <div className="rounded-md bg-surface border border-line p-3.5 mb-4">
         <div className="flex items-baseline justify-between gap-4">
           <span className="text-sm font-medium text-muted">
-            Estimated time reclaimed
+            Bottlenecks flagged for your check
           </span>
-          <div className="font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums">
-            {hoursSaved > 0 ? `${hoursSaved} hrs / week` : "0 hrs / week"}
+          <div className="font-mono text-base sm:text-lg font-semibold text-ink tabular-nums">
+            {clearedIds.length} of {WORKFLOW_LEAKS.length}
           </div>
         </div>
         <div
@@ -132,8 +122,8 @@ export function WorkflowDiagnosticBoard({
         </div>
       </div>
 
-      {/* Tactile 2-column tile board */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Tactile tile board */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {WORKFLOW_LEAKS.map((item) => {
           const isFixed = clearedIds.includes(item.id);
           return (
@@ -153,7 +143,7 @@ export function WorkflowDiagnosticBoard({
                   {item.label}
                 </span>
                 <span
-                  className={`font-mono text-xs font-medium px-2 py-0.5 rounded-sm shrink-0 tabular-nums ${
+                  className={`font-mono text-xs font-medium px-2 py-0.5 rounded-sm shrink-0 ${
                     isFixed
                       ? "bg-surface text-success border border-success"
                       : "bg-danger-bg text-danger"
@@ -161,10 +151,11 @@ export function WorkflowDiagnosticBoard({
                 >
                   {isFixed ? (
                     <span className="inline-flex items-center gap-1">
-                      <Check className="w-3 h-3" aria-hidden="true" />+{item.hours}h
+                      <Check className="w-3 h-3" aria-hidden="true" />
+                      Fix
                     </span>
                   ) : (
-                    `-${item.hours}h/wk`
+                    "Leak"
                   )}
                 </span>
               </div>
@@ -190,10 +181,10 @@ export function WorkflowDiagnosticBoard({
 
       {/* Unlockable direct WhatsApp action once bottlenecks are flagged */}
       <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-line">
-        <p className="text-xs text-muted tabular-nums">
+        <p className="text-xs text-muted">
           {clearedIds.length === 0
-            ? "Tap any tile above to see how we fix it."
-            : `${clearedIds.length} of ${WORKFLOW_LEAKS.length} flagged. Your selection is saved for your WhatsApp check.`}
+            ? "Tap any tile above to preview the fix and prepare your check note."
+            : "Your selected bottlenecks are ready to send on WhatsApp or email."}
         </p>
         {clearedIds.length >= 1 && (
           <a

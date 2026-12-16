@@ -1,6 +1,12 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, MessageSquare } from "lucide-react";
+import {
+  PRIMARY_BOOKING_URL,
+  WHATSAPP_URL,
+  ARCADE_GAMES,
+} from "@/lib/site";
 
 export default function NotFound() {
   return (
@@ -11,7 +17,7 @@ export default function NotFound() {
             href="/"
             className="kubo-key inline-flex items-center gap-2.5 min-h-[44px]"
           >
-            <img
+            <Image
               src="/made-by-kubo-logo.jpg"
               alt="Made by Kubo logo"
               width={36}
@@ -20,12 +26,14 @@ export default function NotFound() {
             />
             <span className="font-bold text-base text-ink">Made by Kubo</span>
           </Link>
-          <Link
-            href="/#free-check"
+          <a
+            href={PRIMARY_BOOKING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="kubo-key inline-flex items-center min-h-[44px] px-4 rounded-sm bg-accent hover:bg-accent-hover text-white font-semibold text-sm"
           >
-            Book a Check
-          </Link>
+            Book free check
+          </a>
         </div>
       </header>
 
@@ -35,12 +43,11 @@ export default function NotFound() {
             Error 404
           </p>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink leading-tight">
-            That tile is missing from the board.
+            That page is missing from the board.
           </h1>
           <p className="text-base sm:text-lg text-muted max-w-[54ch] leading-relaxed">
-            The page you tried to open does not exist on Made by Kubo. You can
-            head back to the main portfolio, try one of the browser games, or
-            message Shalom directly on WhatsApp.
+            The link you opened does not exist on Made by Kubo. Head back to the
+            main page or message Shalom directly on WhatsApp.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -53,7 +60,7 @@ export default function NotFound() {
             </Link>
 
             <a
-              href="https://wa.me/2348133710146"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="kubo-key inline-flex items-center gap-2 min-h-[48px] px-5 rounded-sm bg-bg border border-line hover:border-line-strong text-ink font-semibold text-sm sm:text-base"
@@ -64,42 +71,18 @@ export default function NotFound() {
           </div>
 
           <div className="pt-6 border-t border-line flex flex-wrap gap-4 text-sm">
-            <a
-              href="https://brainsweep.madebykubo.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-ink font-medium hover:text-accent"
-            >
-              <span>BrainSweep</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-            <a
-              href="https://tilecraft.madebykubo.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-ink font-medium hover:text-accent"
-            >
-              <span>TileCraft</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-            <a
-              href="https://stackfour.madebykubo.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-ink font-medium hover:text-accent"
-            >
-              <span>Stack Four</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-            <a
-              href="https://azeezalawal.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-ink font-medium hover:text-accent"
-            >
-              <span>Azeeza Lawal Portfolio</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
+            {ARCADE_GAMES.map((game) => (
+              <a
+                key={game.name}
+                href={game.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-ink font-medium hover:text-accent"
+              >
+                <span>{game.name}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
       </main>

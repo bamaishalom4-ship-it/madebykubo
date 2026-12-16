@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Shalom Bamai — Made by Kubo, Abuja, Nigeria";
+export const alt =
+  "Shalom Bamai, founder of Made by Kubo — WhatsApp automation, Notion systems, and security checks";
 export const size = {
   width: 1200,
   height: 630,
@@ -70,42 +71,45 @@ export default async function Image() {
           </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div
             style={{
-              fontSize: "66px",
+              fontSize: "52px",
               fontWeight: 800,
-              lineHeight: 1.04,
+              lineHeight: 1.08,
               letterSpacing: "-0.03em",
               color: "#0E1520",
               display: "flex",
               flexDirection: "column",
             }}
           >
-            <span>I help businesses</span>
+            <span>I automate WhatsApp orders and</span>
             <span
               style={{
                 backgroundColor: "#DCE8FB",
-                padding: "4px 16px 8px",
+                padding: "4px 14px 8px",
                 alignSelf: "flex-start",
                 marginTop: "6px",
                 borderRadius: "6px",
               }}
             >
-              streamline their operations.
+              follow-ups for Abuja businesses,
+            </span>
+            <span style={{ marginTop: "6px" }}>
+              and keep your customer data secure.
             </span>
           </div>
           <p
             style={{
-              fontSize: "26px",
+              fontSize: "24px",
               color: "#465466",
-              maxWidth: "880px",
+              maxWidth: "920px",
               lineHeight: 1.4,
               margin: 0,
             }}
           >
-            AI automation, custom Notion systems, client data security, web
-            portfolios, and browser games.
+            WhatsApp automation, Notion systems and security checks for small
+            businesses.
           </p>
         </div>
 
@@ -115,7 +119,7 @@ export default async function Image() {
             alignItems: "center",
             justifyContent: "space-between",
             borderTop: "2px solid #D4DCE6",
-            paddingTop: "26px",
+            paddingTop: "24px",
           }}
         >
           <div
@@ -124,13 +128,13 @@ export default async function Image() {
               alignItems: "center",
               backgroundColor: "#0B52CC",
               color: "#FFFFFF",
-              padding: "14px 26px",
+              padding: "14px 24px",
               borderRadius: "10px",
               fontWeight: 700,
-              fontSize: "22px",
+              fontSize: "20px",
             }}
           >
-            10–15 hrs saved per employee, per week
+            About 10 hrs saved / wk for a kaftan brand’s WhatsApp orders
           </div>
           <div
             style={{
@@ -139,7 +143,7 @@ export default async function Image() {
               fontWeight: 600,
             }}
           >
-            madebykubo.vercel.app
+            www.madebykubo.com
           </div>
         </div>
       </div>
