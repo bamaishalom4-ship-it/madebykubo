@@ -61,6 +61,15 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/guides"
+                  className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                >
+                  <span>Guides</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Chivo, IBM_Plex_Mono } from "next/font/google";
-import { SITE_URL, CONTACT_EMAIL, PHONE_E164, SOCIAL_PROFILES } from "@/lib/site";
+import {
+  SITE_URL,
+  CONTACT_EMAIL,
+  PHONE_E164,
+  SOCIAL_PROFILES,
+  PACKAGE_PRICES,
+} from "@/lib/site";
 import "./globals.css";
 
 const chivo = Chivo({
@@ -81,6 +87,13 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GSC_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 const personJsonLd = {
@@ -95,6 +108,7 @@ const personJsonLd = {
   address: {
     "@type": "PostalAddress",
     addressLocality: "Abuja",
+    addressRegion: "FCT",
     addressCountry: "NG",
   },
   alumniOf: {
@@ -112,6 +126,7 @@ const serviceJsonLd = {
   image: `${SITE_URL}/opengraph-image`,
   email: CONTACT_EMAIL,
   telephone: PHONE_E164,
+  priceRange: "$50 - $200+",
   founder: {
     "@type": "Person",
     name: "Shalom Bamai",
@@ -119,12 +134,48 @@ const serviceJsonLd = {
   address: {
     "@type": "PostalAddress",
     addressLocality: "Abuja",
+    addressRegion: "FCT",
     addressCountry: "NG",
+  },
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: PHONE_E164,
+    email: CONTACT_EMAIL,
+    contactType: "customer service",
+    areaServed: "NG",
+    availableLanguage: ["English"],
   },
   areaServed: [
     { "@type": "City", name: "Abuja" },
     { "@type": "Country", name: "Nigeria" },
   ],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Made by Kubo Services",
+    itemListElement: [
+      {
+        "@type": "Offer",
+        name: "WhatsApp Automation",
+        priceCurrency: "USD",
+        price: PACKAGE_PRICES.whatsapp,
+        url: `${SITE_URL}/services#whatsapp`,
+      },
+      {
+        "@type": "Offer",
+        name: "Notion Setup",
+        priceCurrency: "USD",
+        price: PACKAGE_PRICES.notion,
+        url: `${SITE_URL}/services#notion`,
+      },
+      {
+        "@type": "Offer",
+        name: "Security Check",
+        priceCurrency: "USD",
+        price: PACKAGE_PRICES.security,
+        url: `${SITE_URL}/services#cybersecurity`,
+      },
+    ],
+  },
   description:
     "WhatsApp and workflow automation, Notion systems, cybersecurity checks for small businesses in Abuja and Nigeria, plus engagement games for apps and blogs.",
 };

@@ -55,6 +55,15 @@ export default function ServicesPage() {
               Custom Notion systems, tool connections, and practical security
               checks are available as add-ons or standalone setups.
             </p>
+            <div className="pt-1">
+              <Link
+                href="/guides"
+                className="kubo-key inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-accent hover:text-accent-hover"
+              >
+                <span>Read practical WhatsApp &amp; security guides</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </section>
 

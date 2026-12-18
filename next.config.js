@@ -6,6 +6,17 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "madebykubo.vercel.app",
+          },
+        ],
+        destination: "https://www.madebykubo.com/:path*",
+        permanent: true,
+      },
+      {
         source: "/whatsapp-automation-nigeria",
         destination: "/services#whatsapp",
         permanent: true,
