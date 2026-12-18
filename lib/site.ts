@@ -11,19 +11,21 @@ export const WHATSAPP_DISPLAY = "0813 371 0146";
 export const PHONE_E164 = "+2348133710146";
 export const CV_PATH = "/Bamai-Shalom-Yakubu-CV.pdf";
 
-// Fill in your package prices in one place here when confirmed.
 export const PACKAGE_PRICES = {
-  security: "[PRICE TBD]",
-  notion: "[PRICE TBD]",
-  whatsapp: "[PRICE TBD]",
+  security: "50",
+  notion: "100",
+  whatsapp: "200",
 } as const;
 
-// Content placeholders to fill before production launch.
-export const CONTENT_PLACEHOLDERS = {
-  kaftanQuoteAttribution: "[NAME, BUSINESS TBD]",
-  credentialsList: "[LIST TBD]",
-  bookingUrl: BOOKING_URL,
-} as const;
+export const CREDENTIALS = [
+  "B.Tech Cyber Security, Federal University of Technology Minna (2015-2021), Second Class (Upper) Honours",
+  "IT Security Intern, Savana Smart Homes (03/2022-11/2022)",
+  "UX Tester, Testbirds & Userfeel (11/2019-01/2021)",
+  "Junior Cybersecurity Analyst, TechTribe NG (07/2019-12/2019)",
+  "NYSC SAED Department, Voluntary Work Experience (12/2021-01/2022)",
+  "Cybrary.it Certificates: Network Security (2019); Penetration Testing and Ethical Hacking (2019)",
+  "Proficiency Certificate of Service (2022) & National Youth Service Corps (NYSC) Certificate",
+] as const;
 
 export function isBookingConfigured(): boolean {
   const trimmed = BOOKING_URL.trim();

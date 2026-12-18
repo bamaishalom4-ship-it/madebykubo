@@ -8,7 +8,6 @@ import {
   WHATSAPP_URL,
   HOME_PROOF_STRIP,
   CASE_STUDIES,
-  CONTENT_PLACEHOLDERS,
 } from "@/lib/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -220,7 +219,7 @@ export default function HomePage() {
                   </dl>
                 </div>
 
-                <div className="lg:col-span-5 space-y-4">
+                <div className="lg:col-span-5">
                   <div className="rounded-md bg-bg border border-line p-5">
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span className="font-mono text-xs font-semibold text-muted">
@@ -237,17 +236,6 @@ export default function HomePage() {
                       {kaftan.secondaryResult}
                     </p>
                   </div>
-
-                  {/* Named client quote placeholder slot */}
-                  <figure className="rounded-md bg-recessed border border-line p-5 space-y-2">
-                    <blockquote className="text-sm text-ink leading-relaxed">
-                      Client quote slot for the Kaftan WhatsApp order automation
-                      project.
-                    </blockquote>
-                    <figcaption className="font-mono text-xs font-semibold text-muted">
-                      {CONTENT_PLACEHOLDERS.kaftanQuoteAttribution}
-                    </figcaption>
-                  </figure>
                 </div>
               </div>
             </article>

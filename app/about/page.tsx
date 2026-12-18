@@ -2,8 +2,8 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Download } from "lucide-react";
-import { SITE_URL, CV_PATH, CONTENT_PLACEHOLDERS } from "@/lib/site";
+import { ArrowRight, Check, Download } from "lucide-react";
+import { SITE_URL, CV_PATH, CREDENTIALS } from "@/lib/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -148,19 +148,33 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Credentials and Internships Section with [LIST TBD] Placeholder */}
+        {/* Credentials and Internships Section */}
         <section className="py-14 sm:py-20 bg-surface">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="rounded-lg bg-bg border border-line p-6 sm:p-8 space-y-4">
-              <h2 className="text-2xl font-bold text-ink">
-                Credentials and internships
-              </h2>
-              <p className="text-sm sm:text-base text-muted">
-                B.Tech Cybersecurity, Federal University of Technology, Minna.
-              </p>
-              <div className="rounded-md bg-surface border border-line p-4 font-mono text-sm text-ink">
-                {CONTENT_PLACEHOLDERS.credentialsList}
+            <div className="rounded-lg bg-bg border border-line p-6 sm:p-8 space-y-5">
+              <div>
+                <h2 className="text-2xl font-bold text-ink">
+                  Credentials and internships
+                </h2>
+                <p className="text-sm sm:text-base text-muted mt-1">
+                  Formal cybersecurity training, security internship work, and
+                  usability testing experience.
+                </p>
               </div>
+              <ul className="divide-y divide-line border-y border-line">
+                {CREDENTIALS.map((item) => (
+                  <li
+                    key={item}
+                    className="py-3.5 flex items-start gap-3 text-sm sm:text-base text-ink leading-snug"
+                  >
+                    <Check
+                      className="w-4 h-4 text-success shrink-0 mt-1"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
               <p className="text-xs text-muted">
                 Full academic and work history is also included in the
                 downloadable CV above.
