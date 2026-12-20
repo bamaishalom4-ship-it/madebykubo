@@ -70,50 +70,81 @@ export default function ServicesPage() {
         {/* Four Services Ledger */}
         <section className="py-14 sm:py-20 bg-surface">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-            {SERVICES_LIST.map((service, idx) => (
-              <article
-                key={service.id}
-                id={service.id}
-                className={`rounded-lg p-6 sm:p-8 border ${
-                  idx === 0
-                    ? "bg-bg border-console-bg ring-1 ring-console-bg"
-                    : "bg-bg border-line"
-                }`}
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  <div className="lg:col-span-4 space-y-2">
-                    <span className="font-mono text-xs font-semibold text-muted">
-                      {idx === 0 ? "Primary service" : "Add-on or standalone"}
-                    </span>
-                    <h2 className="text-2xl font-bold text-ink leading-tight">
-                      {service.heading}
-                    </h2>
-                  </div>
+            {SERVICES_LIST.map((service, idx) => {
+              const detailLink =
+                service.id === "whatsapp"
+                  ? {
+                      href: "/whatsapp-automation-nigeria",
+                      label: "Read more about WhatsApp automation",
+                    }
+                  : service.id === "notion"
+                  ? {
+                      href: "/notion-setup",
+                      label: "Read more about Notion setup",
+                    }
+                  : service.id === "cybersecurity"
+                  ? {
+                      href: "/cybersecurity-check-abuja",
+                      label: "Read more about the security check",
+                    }
+                  : null;
 
-                  <div className="lg:col-span-5 space-y-2">
-                    <p className="text-base font-medium text-ink leading-snug">
-                      {service.whatItIs}
-                    </p>
-                    <p className="text-sm sm:text-base text-muted leading-relaxed">
-                      {service.outcome}
-                    </p>
-                  </div>
-
-                  <div className="lg:col-span-3 flex flex-col lg:items-end justify-between gap-4">
-                    <div className="rounded-sm bg-surface border border-line px-3.5 py-2.5 text-sm font-mono font-medium text-ink">
-                      {service.proof}
+              return (
+                <article
+                  key={service.id}
+                  id={service.id}
+                  className={`rounded-lg p-6 sm:p-8 border ${
+                    idx === 0
+                      ? "bg-bg border-console-bg ring-1 ring-console-bg"
+                      : "bg-bg border-line"
+                  }`}
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div className="lg:col-span-4 space-y-2">
+                      <span className="font-mono text-xs font-semibold text-muted">
+                        {idx === 0 ? "Primary service" : "Add-on or standalone"}
+                      </span>
+                      <h2 className="text-2xl font-bold text-ink leading-tight">
+                        {service.heading}
+                      </h2>
                     </div>
-                    <Link
-                      href="/contact"
-                      className="kubo-key inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-accent hover:text-accent-hover"
-                    >
-                      <span>Ask about {service.name}</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
+
+                    <div className="lg:col-span-5 space-y-2">
+                      <p className="text-base font-medium text-ink leading-snug">
+                        {service.whatItIs}
+                      </p>
+                      <p className="text-sm sm:text-base text-muted leading-relaxed">
+                        {service.outcome}
+                      </p>
+                      {detailLink && (
+                        <div className="pt-1">
+                          <Link
+                            href={detailLink.href}
+                            className="kubo-key inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-ink underline hover:text-accent"
+                          >
+                            <span>{detailLink.label}</span>
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lg:col-span-3 flex flex-col lg:items-end justify-between gap-4">
+                      <div className="rounded-sm bg-surface border border-line px-3.5 py-2.5 text-sm font-mono font-medium text-ink">
+                        {service.proof}
+                      </div>
+                      <Link
+                        href="/contact"
+                        className="kubo-key inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-accent hover:text-accent-hover"
+                      >
+                        <span>Ask about {service.name}</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
 

@@ -244,7 +244,7 @@ export default function AutomateWhatsAppOrdersGuidePage() {
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/services#whatsapp"
+                  href="/whatsapp-automation-nigeria"
                   className="kubo-key inline-flex items-center gap-2 min-h-[48px] px-5 rounded-sm bg-surface border border-line hover:border-line-strong text-ink font-semibold text-sm"
                 >
                   <span>See packages</span>

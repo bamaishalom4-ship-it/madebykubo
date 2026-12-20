@@ -70,6 +70,33 @@ export function SiteFooter() {
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/whatsapp-automation-nigeria"
+                  className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                >
+                  <span>WhatsApp Automation</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/notion-setup"
+                  className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                >
+                  <span>Notion Setup</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/cybersecurity-check-abuja"
+                  className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                >
+                  <span>Security Check</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </li>
             </ul>
           </div>
 

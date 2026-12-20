@@ -16,21 +16,6 @@ const nextConfig = {
         destination: "https://www.madebykubo.com/:path*",
         permanent: true,
       },
-      {
-        source: "/whatsapp-automation-nigeria",
-        destination: "/services#whatsapp",
-        permanent: true,
-      },
-      {
-        source: "/notion-setup",
-        destination: "/services#notion",
-        permanent: true,
-      },
-      {
-        source: "/cybersecurity-check-abuja",
-        destination: "/services#cybersecurity",
-        permanent: true,
-      },
     ];
   },
 };

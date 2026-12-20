@@ -3,11 +3,18 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { PACKAGES } from "@/lib/site";
 
+const PACKAGE_DETAIL_PATHS: Record<"security" | "notion" | "whatsapp", string> = {
+  security: "/cybersecurity-check-abuja",
+  notion: "/notion-setup",
+  whatsapp: "/whatsapp-automation-nigeria",
+};
+
 export function PackagesGrid() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
       {PACKAGES.map((pkg) => {
         const isPrimary = pkg.id === "whatsapp";
+        const detailHref = PACKAGE_DETAIL_PATHS[pkg.id];
         return (
           <article
             key={pkg.id}
@@ -54,7 +61,7 @@ export function PackagesGrid() {
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-line">
+            <div className="pt-4 border-t border-line space-y-2">
               <Link
                 href="/contact"
                 className={`kubo-key w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-sm font-semibold text-sm sm:text-base ${
@@ -66,6 +73,14 @@ export function PackagesGrid() {
                 <span>Book free check</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
+              <div className="text-center">
+                <Link
+                  href={detailHref}
+                  className="kubo-key inline-flex items-center justify-center gap-1 min-h-[44px] px-3 text-sm font-semibold text-ink underline hover:text-accent"
+                >
+                  <span>Details</span>
+                </Link>
+              </div>
             </div>
           </article>
         );
