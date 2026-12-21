@@ -51,15 +51,28 @@ export function SiteFooter() {
                 </Link>
               </li>
               {NAV_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
-                  >
-                    <span>{item.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
-                </li>
+                <React.Fragment key={item.href}>
+                  <li>
+                    <Link
+                      href={item.href}
+                      className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </li>
+                  {item.href === "/games" && (
+                    <li>
+                      <Link
+                        href="/partners"
+                        className="text-console-text hover:text-console-accent inline-flex items-center gap-1"
+                      >
+                        <span>Partners</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  )}
+                </React.Fragment>
               ))}
               <li>
                 <Link

@@ -2,10 +2,17 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { ArrowUpRight, Check, Mail, MessageSquare } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Check, Mail, MessageSquare } from "lucide-react";
 import { GAMES_CATALOG } from "@/lib/site";
 
 type GameId = "brainsweep" | "tilecraft" | "stackfour";
+
+const PARTNER_ANCHOR_BY_GAME: Record<GameId, string> = {
+  brainsweep: "/partners#embed",
+  tilecraft: "/partners#sponsor",
+  stackfour: "/partners#publish",
+};
 
 const LazyBrainSweepMini = dynamic(
   () => import("@/components/GameMiniTests").then((m) => m.BrainSweepMiniTest),
@@ -233,9 +240,12 @@ export function GamesPageClient() {
                   <div className="pt-4 border-t border-console-line space-y-3">
                     <div className="flex items-center justify-between gap-2 text-xs font-mono">
                       <span className="text-console-muted">Offer</span>
-                      <span className="text-console-text font-semibold">
+                      <Link
+                        href={PARTNER_ANCHOR_BY_GAME[game.id]}
+                        className="text-console-accent hover:underline font-semibold"
+                      >
                         {game.offerLine}
-                      </span>
+                      </Link>
                     </div>
 
                     <a
@@ -275,6 +285,15 @@ export function GamesPageClient() {
               none are published from a live partner rollout. Your pilot is how
               we measure real numbers together.
             </p>
+            <div className="pt-1">
+              <Link
+                href="/partners"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover underline underline-offset-4"
+              >
+                <span>Sponsor or partner</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           {/* Request a Demo Form */}

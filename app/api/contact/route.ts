@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { CONTACT_EMAIL, buildWhatsAppUrl } from "@/lib/site";
 
 interface ContactPayload {
-  type?: "contact" | "game-demo";
+  type?: "contact" | "game-demo" | "game-partnership";
   name?: string;
   business?: string;
   task?: string;
   siteType?: string;
+  role?: string;
+  game?: string;
   goal?: string;
   contact?: string;
 }
@@ -14,7 +16,50 @@ interface ContactPayload {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as ContactPayload;
-    const type = body.type === "game-demo" ? "game-demo" : "contact";
+    const type =
+      body.type === "game-demo"
+        ? "game-demo"
+        : body.type === "game-partnership"
+          ? "game-partnership"
+          : "contact";
+
+    if (type === "game-partnership") {
+      const role = (body.role || "").trim();
+      const game = (body.game || "").trim();
+      const goal = (body.goal || "").trim();
+      const contact = (body.contact || "").trim();
+
+      if (!role || !game || !goal || !contact) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Please fill in your role, game, what you want to achieve, and contact details.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const summary = `Game partnership | I am a: ${role} | Which game: ${game} | What you want to achieve: ${goal} | Contact: ${contact}`;
+      console.info("[Made by Kubo /api/contact]", summary);
+
+      const whatsappUrl = `https://wa.me/2348133710146?text=${encodeURIComponent(
+        `Game partnership\nI am a: ${role}\nWhich game: ${game}\nWhat you want to achieve: ${goal}\nContact: ${contact}`
+      )}`;
+      const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+        `Game partnership (${role} - ${game})`
+      )}&body=${encodeURIComponent(
+        `Game partnership\n\nI am a: ${role}\nWhich game: ${game}\nWhat you want to achieve: ${goal}\nContact: ${contact}\n`
+      )}`;
+
+      return NextResponse.json({
+        ok: true,
+        message:
+          "Request received. For the quickest reply, you can also open the prefilled WhatsApp or email message below.",
+        whatsappUrl,
+        mailtoUrl,
+      });
+    }
 
     if (type === "game-demo") {
       const siteType = (body.siteType || "").trim();
